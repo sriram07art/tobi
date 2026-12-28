@@ -45,5 +45,6 @@ def data_json():
             "completion_rate": data["completion_rate"],
             "daily_hours": data["daily_hours"],
             "weekly_trend": data["weekly_trend"],
+            "subject_breakdown": data["subject_breakdown"],
         }
     )

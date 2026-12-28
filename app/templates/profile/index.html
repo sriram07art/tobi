@@ -1,25 +1,40 @@
 {% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Profile &amp; Settings — {{ config.APP_NAME }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-  <div>
-    <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Profile &amp; Settings</h1>
-    <p class="sf-muted small mb-0">Manage your account details and password</p>
+<!-- Gradient profile summary header card -->
+<section class="sf-profile-hero mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="sf-avatar sf-avatar-lg" style="background: rgba(255,255,255,0.22); border: 2px solid rgba(255,255,255,0.45);">
+      {{ g.user.full_name[0]|upper }}
+    </span>
+    <div class="min-w-0">
+      <h1 class="h4 fw-bold mb-0 text-truncate">{{ g.user.full_name }}</h1>
+      <div class="small text-truncate" style="color: rgba(255,255,255,0.88);">
+        {{ g.user.email }}{% if g.user.academic_label %} · {{ g.user.academic_label }}{% endif %}
+      </div>
+      <div class="small mt-1 tabular-nums" style="color: rgba(255,255,255,0.72); font-size: 0.78rem;">
+        Member since {{ g.user.created_at[:10] }}
+      </div>
+    </div>
   </div>
   <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" class="btn btn-sf-outline px-3 text-danger">
-      <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
+    <button type="submit" class="btn-sf-glass-solid">
+      {{ icon('log-out', 15) }} Log out
     </button>
   </form>
-</div>
+</section>
 
 <div class="row g-4">
   <!-- Account details card -->
   <div class="col-12 col-lg-6">
     <section class="sf-card p-4 h-100">
-      <h2 class="h6 fw-bold mb-3">Account details</h2>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="sf-icon-badge sm sf-bg-purple-blue">{{ icon('user', 17) }}</span>
+        <h2 class="h6 fw-bold mb-0">Account details</h2>
+      </div>
       <form id="details-form" method="post" action="{{ url_for('profile.update_details') }}" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -80,7 +95,10 @@
   <!-- Change password card -->
   <div class="col-12 col-lg-6">
     <section class="sf-card p-4 h-100">
-      <h2 class="h6 fw-bold mb-3">Change password</h2>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="sf-icon-badge sm sf-bg-orange-pink">{{ icon('shield', 17) }}</span>
+        <h2 class="h6 fw-bold mb-0">Change password</h2>
+      </div>
       <form id="password-form" method="post" action="{{ url_for('profile.update_password') }}" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -92,7 +110,7 @@
             <input id="current-password" name="current_password" type="password" autocomplete="current-password"
                    class="form-control sf-input {% if password_errors.current_password %}is-invalid{% endif %}" required>
             <button type="button" class="sf-password-toggle" data-toggle-password="current-password" aria-label="Show password" aria-pressed="false">
-              <i class="bi bi-eye" aria-hidden="true"></i>
+              <span class="small fw-semibold">Show</span>
             </button>
           </div>
           {% if password_errors.current_password %}
@@ -108,7 +126,7 @@
             <input id="new-password" name="new_password" type="password" autocomplete="new-password" maxlength="64"
                    class="form-control sf-input {% if password_errors.new_password %}is-invalid{% endif %}" required>
             <button type="button" class="sf-password-toggle" data-toggle-password="new-password" aria-label="Show password" aria-pressed="false">
-              <i class="bi bi-eye" aria-hidden="true"></i>
+              <span class="small fw-semibold">Show</span>
             </button>
           </div>
           <div class="sf-muted small mt-1">Use 8 to 64 characters with a letter and a number.</div>

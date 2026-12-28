@@ -1,10 +1,18 @@
-// StudyFlow — Chart.js renderer for /progress (external file so strict CSP needs no inline scripts).
+// StudyFlow — Multi-colour gradient Chart.js renderer for /progress (CSP-safe external file).
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("progress-charts-root");
   if (!container) return;
 
   const endpoint = container.getAttribute("data-endpoint");
   if (!endpoint) return;
+
+  const makeVerticalGradient = (canvas, topColor, bottomColor) => {
+    const ctx = canvas.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 0, 220);
+    grad.addColorStop(0, topColor);
+    grad.addColorStop(1, bottomColor);
+    return grad;
+  };
 
   try {
     const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
@@ -13,6 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const dailyCtx = document.getElementById("dailyHoursChart");
     if (dailyCtx && window.Chart) {
+      const dailyGrad = makeVerticalGradient(dailyCtx, "#06B6D4", "#3B82F6");
       new Chart(dailyCtx, {
         type: "bar",
         data: {
@@ -20,17 +29,33 @@ document.addEventListener("DOMContentLoaded", async () => {
           datasets: [{
             label: "Hours studied",
             data: payload.daily_hours.map((d) => d.hours),
-            backgroundColor: "#0F766E",
-            borderRadius: 6,
+            backgroundColor: dailyGrad,
+            borderRadius: 8,
+            maxBarThickness: 42,
           }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0F172A",
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: { label: (ctx) => `${Number(ctx.parsed.y).toFixed(1)} h` },
+            },
+          },
           scales: {
-            y: { beginAtZero: true, ticks: { precision: 1 } },
-            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              grid: { color: "rgba(226, 232, 240, 0.9)" },
+              ticks: { precision: 1, color: "#64748B", font: { size: 11 } },
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: "#475569", font: { size: 12, weight: 600 } },
+            },
           },
         },
       });
@@ -38,6 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const trendCtx = document.getElementById("weeklyTrendChart");
     if (trendCtx && window.Chart) {
+      const trendGrad = makeVerticalGradient(trendCtx, "#EC4899", "#8B5CF6");
       new Chart(trendCtx, {
         type: "bar",
         data: {
@@ -45,17 +71,33 @@ document.addEventListener("DOMContentLoaded", async () => {
           datasets: [{
             label: "Total hours",
             data: payload.weekly_trend.map((w) => w.hours),
-            backgroundColor: "#4338CA",
-            borderRadius: 6,
+            backgroundColor: trendGrad,
+            borderRadius: 8,
+            maxBarThickness: 46,
           }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0F172A",
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: { label: (ctx) => `${Number(ctx.parsed.y).toFixed(1)} h` },
+            },
+          },
           scales: {
-            y: { beginAtZero: true, ticks: { precision: 1 } },
-            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              grid: { color: "rgba(226, 232, 240, 0.9)" },
+              ticks: { precision: 1, color: "#64748B", font: { size: 11 } },
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: "#475569", font: { size: 12, weight: 600 } },
+            },
           },
         },
       });

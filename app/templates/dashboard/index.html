@@ -1,69 +1,131 @@
 {% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Dashboard — {{ config.APP_NAME }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-  <div>
-    <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">
-      Hello, {{ g.user.full_name.split()[0] }}
-    </h1>
-    <p class="sf-muted small mb-0 tabular-nums">{{ data.today_label }} · Week {{ data.week_number }}</p>
+<!-- Personalized Multi-colour Gradient Welcome Hero -->
+<section class="sf-hero-banner mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <p class="small mb-1 tabular-nums" style="color: rgba(255,255,255,0.86); font-weight: 500;">
+        {{ data.today_label }} · Week {{ data.week_number }}
+      </p>
+      <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.025em;">
+        Hello, {{ g.user.full_name.split()[0] }}
+      </h1>
+      <p class="small mb-0" style="color: rgba(255,255,255,0.88);">
+        {% if data.has_any_subjects %}
+          You have {{ data.today_sessions|length }} session{{ '' if data.today_sessions|length == 1 else 's' }} planned today and {{ data.totals.pending_tasks }} pending item{{ '' if data.totals.pending_tasks == 1 else 's' }} overall.
+        {% else %}
+          Start by adding your first subject to unlock your timetable, deadlines, and live progress charts.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('planner.index', view='day') }}" class="btn-sf-glass-solid">
+        {{ icon('plus', 15) }} Plan session
+      </a>
+      <a href="{{ url_for('assignments.index') }}" class="btn-sf-glass">
+        {{ icon('clipboard-check', 15) }} Add assignment
+      </a>
+      <a href="{{ url_for('tasks.index') }}" class="btn-sf-glass d-none d-sm-inline-flex">
+        {{ icon('list-checks', 15) }} Daily tasks
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Action Pills -->
+<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+  <span class="small fw-semibold sf-muted me-1">Quick actions:</span>
+  <a href="{{ url_for('subjects.index') }}" class="sf-quick-pill">{{ icon('book', 14) }} Subjects</a>
+  <a href="{{ url_for('planner.index') }}" class="sf-quick-pill">{{ icon('calendar', 14) }} Timetable</a>
+  <a href="{{ url_for('assignments.index') }}" class="sf-quick-pill">{{ icon('clipboard-check', 14) }} Assignments</a>
+  <a href="{{ url_for('exams.index') }}" class="sf-quick-pill">{{ icon('file-text', 14) }} Exams</a>
+  <a href="{{ url_for('progress.index') }}" class="sf-quick-pill">{{ icon('bar-chart', 14) }} Analytics</a>
+</div>
+
+<!-- 4 Real KPI Statistic Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('subjects.index') }}" class="text-decoration-none d-block h-100">
+      <div class="sf-stat-card accent-purple h-100 d-flex flex-column-reverse flex-sm-row align-items-start justify-content-between gap-2">
+        <div class="min-w-0 w-100">
+          <div class="sf-stat-label mb-1 mb-sm-2">Total subjects</div>
+          <div class="sf-stat-value">{{ data.totals.total_subjects }}</div>
+          <div class="small sf-muted mt-1 tabular-nums text-truncate">{{ '%.1f'|format(data.weekly.target_hours) }} hrs/wk goal</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-purple-blue">{{ icon('book', 18) }}</span>
+      </div>
+    </a>
   </div>
 
-  <!-- Quick actions dropdown -->
-  <div class="dropdown">
-    <button type="button" class="btn btn-sf-primary px-3 dropdown-toggle d-inline-flex align-items-center gap-2"
-            data-bs-toggle="dropdown" aria-expanded="false">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end rounded-3 shadow border">
-      <li><a class="dropdown-item py-2 small fw-medium" href="{{ url_for('subjects.index') }}"><i class="bi bi-book me-2 sf-muted"></i>Add subject</a></li>
-      <li><a class="dropdown-item py-2 small fw-medium" href="{{ url_for('planner.index') }}"><i class="bi bi-calendar-plus me-2 sf-muted"></i>Plan study session</a></li>
-      <li><a class="dropdown-item py-2 small fw-medium" href="{{ url_for('assignments.index') }}"><i class="bi bi-check2-square me-2 sf-muted"></i>Add assignment</a></li>
-      <li><a class="dropdown-item py-2 small fw-medium" href="{{ url_for('exams.index') }}"><i class="bi bi-file-earmark-plus me-2 sf-muted"></i>Add exam</a></li>
-      <li><a class="dropdown-item py-2 small fw-medium" href="{{ url_for('tasks.index') }}"><i class="bi bi-list-check me-2 sf-muted"></i>Add daily task</a></li>
-    </ul>
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('assignments.index') }}" class="text-decoration-none d-block h-100">
+      <div class="sf-stat-card accent-blue h-100 d-flex flex-column-reverse flex-sm-row align-items-start justify-content-between gap-2">
+        <div class="min-w-0 w-100">
+          <div class="sf-stat-label mb-1 mb-sm-2">Total assignments</div>
+          <div class="sf-stat-value">{{ data.totals.total_assignments }}</div>
+          <div class="small sf-muted mt-1 tabular-nums text-truncate">{{ data.overdue_count }} overdue</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-blue-cyan">{{ icon('clipboard-check', 18) }}</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('assignments.index', status='Not started') }}" class="text-decoration-none d-block h-100">
+      <div class="sf-stat-card accent-orange h-100 d-flex flex-column-reverse flex-sm-row align-items-start justify-content-between gap-2">
+        <div class="min-w-0 w-100">
+          <div class="sf-stat-label mb-1 mb-sm-2">Pending tasks</div>
+          <div class="sf-stat-value">{{ data.totals.pending_tasks }}</div>
+          <div class="small sf-muted mt-1 text-truncate">Assignments &amp; to-dos</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-orange-pink">{{ icon('clock', 18) }}</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('assignments.index', status='Completed') }}" class="text-decoration-none d-block h-100">
+      <div class="sf-stat-card accent-cyan h-100 d-flex flex-column-reverse flex-sm-row align-items-start justify-content-between gap-2">
+        <div class="min-w-0 w-100">
+          <div class="sf-stat-label mb-1 mb-sm-2">Completed tasks</div>
+          <div class="sf-stat-value">{{ data.totals.completed_tasks }}</div>
+          <div class="small sf-muted mt-1 tabular-nums text-truncate">{{ data.weekly.completion_rate }}% this week</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-cyan-blue">{{ icon('check-circle', 18) }}</span>
+      </div>
+    </a>
   </div>
 </div>
 
-{% if not data.has_any_subjects %}
-  <div class="sf-card p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
-       style="background-color: var(--sf-primary-tint); border-color: var(--sf-primary-container);">
-    <div>
-      <h2 class="h6 fw-bold mb-1" style="color: var(--sf-on-primary-container);">Welcome to {{ config.APP_NAME }}</h2>
-      <p class="small mb-0" style="color: var(--sf-on-primary-container);">
-        Start by adding your first college subject—then schedule sessions, track assignments, and watch your real progress appear here.
-      </p>
-    </div>
-    <a href="{{ url_for('subjects.index') }}" class="btn btn-sf-primary px-4">Add your first subject</a>
-  </div>
-{% endif %}
-
-<!-- Top row: Today's sessions (8) + Overdue (4) -->
+<!-- Row 1: Today's Schedule (8) + Overdue (4) -->
 <div class="row g-3 mb-3">
   <div class="col-12 col-lg-8">
     <section class="sf-card p-3 p-md-4 h-100">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
-          <h2 class="h6 fw-bold mb-0">Today’s sessions</h2>
-          <span class="badge rounded-pill sf-badge-soft-neutral tabular-nums">
+          <h2 class="h6 fw-bold mb-0">Today’s schedule</h2>
+          <span class="badge rounded-pill sf-badge-soft-primary tabular-nums">
             {{ data.sessions_done_today }} / {{ data.today_sessions|length }} done
           </span>
         </div>
-        <a href="{{ url_for('planner.index', view='day') }}" class="sf-link small">Open planner →</a>
+        <a href="{{ url_for('planner.index', view='day') }}" class="sf-link small">Open planner {{ icon('arrow-right', 14) }}</a>
       </div>
 
       {% if data.today_sessions %}
-        <div class="d-flex flex-column">
+        <div class="d-flex flex-column gap-2">
           {% for sess in data.today_sessions %}
-            <div class="d-flex align-items-center justify-content-between gap-3 py-3 {% if not loop.last %}border-bottom{% endif %}">
-              <div class="d-flex align-items-start gap-3 min-w-0">
-                <form method="post" action="{{ url_for('planner.toggle_session', session_id=sess.id) }}" class="m-0 mt-1">
+            <div class="sf-session-chip {% if sess.status == 'Completed' %}is-completed{% endif %} d-flex align-items-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-3 min-w-0">
+                <form method="post" action="{{ url_for('planner.toggle_session', session_id=sess.id) }}" class="m-0">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="next" value="dashboard">
                   <button type="submit" class="sf-checkbox-btn {% if sess.status == 'Completed' %}checked{% endif %}"
                           aria-label="Mark session {{ 'planned' if sess.status == 'Completed' else 'completed' }}">
-                    {% if sess.status == 'Completed' %}<i class="bi bi-check" aria-hidden="true"></i>{% endif %}
+                    {% if sess.status == 'Completed' %}{{ icon('check', 14) }}{% endif %}
                   </button>
                 </form>
                 <div class="min-w-0">
@@ -76,17 +138,17 @@
                   </div>
                 </div>
               </div>
-              <span class="badge rounded-pill flex-shrink-0 {% if sess.status == 'Completed' %}sf-badge-soft-success{% else %}sf-badge-soft-primary{% endif %}">
-                <i class="bi {% if sess.status == 'Completed' %}bi-check-circle{% else %}bi-calendar-event{% endif %} me-1"></i>{{ sess.status }}
+              <span class="badge rounded-pill flex-shrink-0 {% if sess.status == 'Completed' %}sf-badge-soft-success{% else %}sf-badge-soft-info{% endif %}">
+                {{ sess.status }}
               </span>
             </div>
           {% endfor %}
         </div>
       {% else %}
         <div class="sf-empty py-4">
-          <div class="sf-empty-icon"><i class="bi bi-calendar3"></i></div>
+          <div class="sf-empty-icon">{{ icon('calendar', 26) }}</div>
           <h3 class="h6 fw-semibold mb-1">Nothing planned today</h3>
-          <p class="sf-muted small mb-3">Schedule a study block so you stay focused between classes.</p>
+          <p class="sf-muted small mb-3">Schedule a focused study block between classes to stay ahead.</p>
           <a href="{{ url_for('planner.index', view='day') }}" class="btn btn-sf-outline btn-sm px-3" style="min-height: 38px;">Plan a session</a>
         </div>
       {% endif %}
@@ -108,14 +170,10 @@
       {% if data.overdue_assignments %}
         <div class="d-flex flex-column gap-2">
           {% for a in data.overdue_assignments[:3] %}
-            <a href="{{ url_for('assignments.index', status='overdue') }}"
-               class="text-decoration-none text-dark p-3 rounded-3 d-block"
-               style="background-color: var(--sf-danger-bg); border: 1px solid #FECACA;">
+            <a href="{{ url_for('assignments.index', status='overdue') }}" class="sf-overdue-tile">
               <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
                 <span class="fw-semibold small">{{ a.title }}</span>
-                <span class="badge rounded-pill sf-badge-soft-danger flex-shrink-0" style="font-size: 0.7rem;">
-                  <i class="bi bi-exclamation-circle me-1"></i>Overdue
-                </span>
+                <span class="badge rounded-pill sf-badge-soft-danger flex-shrink-0" style="font-size: 0.68rem;">Overdue</span>
               </div>
               <div class="sf-muted tabular-nums" style="font-size: 0.78rem;">
                 {{ a.subject_code or a.subject_name }} · Due {{ a.due_display }}
@@ -125,24 +183,22 @@
         </div>
       {% else %}
         <div class="sf-empty py-4">
-          <div class="sf-empty-icon" style="background: var(--sf-success-bg); color: var(--sf-success);">
-            <i class="bi bi-check-lg"></i>
-          </div>
+          <div class="sf-empty-icon success">{{ icon('check-circle', 26) }}</div>
           <p class="fw-semibold small mb-1">No overdue assignments</p>
-          <p class="sf-muted small mb-0">You’re up to date with every deadline.</p>
+          <p class="sf-muted small mb-0">You’re caught up with every deadline.</p>
         </div>
       {% endif %}
     </section>
   </div>
 </div>
 
-<!-- Middle row: Upcoming deadlines (8) + Next exam (4) -->
+<!-- Row 2: Upcoming Deadlines (8) + Next Exam (4) -->
 <div class="row g-3 mb-3">
   <div class="col-12 col-lg-8">
     <section class="sf-card p-3 p-md-4 h-100">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
         <h2 class="h6 fw-bold mb-0">Upcoming deadlines</h2>
-        <a href="{{ url_for('assignments.index') }}" class="sf-link small">All assignments →</a>
+        <a href="{{ url_for('assignments.index') }}" class="sf-link small">All assignments {{ icon('arrow-right', 14) }}</a>
       </div>
 
       {% if data.upcoming_deadlines %}
@@ -158,8 +214,7 @@
                   {{ a.subject_name }}{% if a.subject_code %} ({{ a.subject_code }}){% endif %} · Due {{ a.due_display }} · {{ a.priority }} priority
                 </div>
               </div>
-              <span class="badge rounded-pill {% if a.days_until <= 2 %}sf-badge-soft-warning{% elif a.status == 'In progress' %}sf-badge-soft-primary{% else %}sf-badge-soft-neutral{% endif %}">
-                <i class="bi {% if a.days_until <= 2 %}bi-clock{% elif a.status == 'In progress' %}bi-clock-history{% else %}bi-circle{% endif %} me-1"></i>
+              <span class="badge rounded-pill {% if a.days_until <= 2 %}sf-badge-soft-warning{% elif a.status == 'In progress' %}sf-badge-soft-info{% else %}sf-badge-soft-neutral{% endif %}">
                 {{ a.due_label if a.days_until <= 3 else a.status }}
               </span>
             </div>
@@ -168,65 +223,138 @@
       {% else %}
         <div class="sf-empty py-4">
           <p class="sf-muted small mb-2">No upcoming assignment deadlines.</p>
-          <a href="{{ url_for('assignments.index') }}" class="sf-link small">Add an assignment →</a>
+          <a href="{{ url_for('assignments.index') }}" class="sf-link small">Add an assignment {{ icon('arrow-right', 14) }}</a>
         </div>
       {% endif %}
     </section>
   </div>
 
   <div class="col-12 col-lg-4">
-    <section class="sf-card p-3 p-md-4 h-100 d-flex flex-column">
+    <section class="sf-card p-3 p-md-4 h-100 d-flex flex-column" style="border-top: 4px solid #EC4899;">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
         <h2 class="h6 fw-bold mb-0">Next exam</h2>
         <a href="{{ url_for('exams.index') }}" class="text-decoration-none sf-muted" aria-label="View all exams">
-          <i class="bi bi-chevron-right"></i>
+          {{ icon('chevron-right', 18) }}
         </a>
       </div>
 
       {% if data.next_exam %}
         <div class="my-auto">
-          <div class="display-6 fw-bold tabular-nums mb-1" style="color: var(--sf-primary); letter-spacing: -0.02em;">
+          <div class="display-6 fw-bold tabular-nums sf-gradient-text mb-1" style="letter-spacing: -0.025em;">
             {{ data.next_exam.countdown }}
           </div>
-          <div class="fw-semibold">{{ data.next_exam.title }}</div>
+          <div class="fw-bold">{{ data.next_exam.title }}</div>
           <div class="sf-muted small tabular-nums">
             {{ data.next_exam.subject_code or data.next_exam.subject_name }} · {{ data.next_exam.exam_display }}
           </div>
         </div>
         {% if data.next_exam.venue %}
-          <div class="border-top pt-3 mt-3 sf-muted small">
-            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ data.next_exam.venue }}
+          <div class="border-top pt-3 mt-3 sf-muted small d-flex align-items-center gap-1">
+            {{ icon('map-pin', 14) }} {{ data.next_exam.venue }}
           </div>
         {% endif %}
       {% else %}
         <div class="sf-empty py-4 my-auto">
           <p class="sf-muted small mb-2">No upcoming exams scheduled.</p>
-          <a href="{{ url_for('exams.index') }}" class="sf-link small">Add an exam →</a>
+          <a href="{{ url_for('exams.index') }}" class="sf-link small">Add an exam {{ icon('arrow-right', 14) }}</a>
         </div>
       {% endif %}
     </section>
   </div>
 </div>
 
-<!-- Secondary row: Today's Daily Tasks (6) + In-app Reminders FR-19 (6) -->
+<!-- Row 3: Weekly Study Progress + Subject-wise Chart.js Chart -->
 <div class="row g-3 mb-3">
+  <div class="col-12 col-lg-5">
+    <section class="sf-card p-3 p-md-4 h-100 d-flex flex-column">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Weekly study progress</h2>
+          <p class="sf-muted small mb-0 tabular-nums">{{ data.week_range_label }}</p>
+        </div>
+        <a href="{{ url_for('progress.index') }}" class="sf-link small">Details {{ icon('arrow-right', 14) }}</a>
+      </div>
+
+      <div class="d-flex align-items-baseline justify-content-between mb-2">
+        <span class="small fw-semibold sf-text-secondary">Completion rate</span>
+        <span class="h4 fw-bold tabular-nums sf-gradient-text mb-0">{{ data.weekly.completion_rate }}%</span>
+      </div>
+      <div class="sf-progress mb-3" role="progressbar" aria-valuenow="{{ data.weekly.completion_rate }}" aria-valuemin="0" aria-valuemax="100" aria-label="Weekly completion rate">
+        <div class="sf-progress-bar" style="width: {{ data.weekly.completion_rate }}%;"></div>
+      </div>
+
+      <p class="sf-muted small tabular-nums mb-4">
+        {{ data.weekly.completed_items }} of {{ data.weekly.total_items }} weekly items completed ·
+        {{ '%.1f'|format(data.weekly.study_hours) }} hrs studied{% if data.weekly.target_hours > 0 %} of {{ '%.1f'|format(data.weekly.target_hours) }} hrs target{% endif %}
+      </p>
+
+      <div class="row g-2 mt-auto pt-2 border-top">
+        <div class="col-6">
+          <div class="p-3 rounded-3" style="background: var(--sf-info-soft);">
+            <div class="sf-muted small fw-medium">Study hours</div>
+            <div class="h4 fw-bold tabular-nums mb-0" style="color: var(--sf-blue-dark);">{{ '%.1f'|format(data.weekly.study_hours) }} h</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-3 rounded-3" style="background: var(--sf-primary-soft);">
+            <div class="sf-muted small fw-medium">Items done</div>
+            <div class="h4 fw-bold tabular-nums mb-0" style="color: var(--sf-purple-dark);">{{ data.weekly.completed_items }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <section class="sf-card p-3 p-md-4 h-100" id="dashboard-subject-chart-root"
+             data-endpoint="{{ url_for('progress.data_json') }}">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Subject-wise progress</h2>
+          <p class="sf-muted small mb-0">Logged study hours vs weekly target</p>
+        </div>
+        <a href="{{ url_for('progress.index') }}" class="sf-link small">Full report {{ icon('arrow-right', 14) }}</a>
+      </div>
+
+      {% if data.subject_breakdown %}
+        <div style="height: 225px; position: relative;">
+          <canvas id="dashboardSubjectChart" role="img" aria-label="Bar chart comparing weekly study hours logged against target per subject"></canvas>
+        </div>
+      {% else %}
+        <div class="sf-empty py-4">
+          <div class="sf-empty-icon">{{ icon('bar-chart', 26) }}</div>
+          <h3 class="h6 fw-semibold mb-1">No subjects to chart yet</h3>
+          <p class="sf-muted small mb-3">Add subjects with weekly hour targets to track subject-wise progress here.</p>
+          <a href="{{ url_for('subjects.index') }}" class="btn btn-sf-primary btn-sm px-4" style="min-height: 38px;">Add subject</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<!-- Row 4: Daily Tasks (6) + Reminders (6) -->
+<div class="row g-3">
   <div class="col-12 col-lg-6">
     <section class="sf-card p-3 p-md-4 h-100">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
           <h2 class="h6 fw-bold mb-0">Daily tasks</h2>
-          <span class="badge rounded-pill sf-badge-soft-neutral tabular-nums">
+          <span class="badge rounded-pill sf-badge-soft-cyan tabular-nums">
             {{ data.tasks_done_today }} / {{ data.today_tasks|length }}
           </span>
         </div>
-        <a href="{{ url_for('tasks.index') }}" class="sf-link small">Open tasks →</a>
+        <a href="{{ url_for('tasks.index') }}" class="sf-link small">Open tasks {{ icon('arrow-right', 14) }}</a>
       </div>
       {% if data.today_tasks %}
         <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
           {% for t in data.today_tasks[:5] %}
-            <li class="d-flex align-items-center gap-2 small">
-              <i class="bi {% if t.is_completed %}bi-check-circle-fill text-success{% else %}bi-circle sf-muted{% endif %}" aria-hidden="true"></i>
-              <span class="{% if t.is_completed %}text-decoration-line-through sf-muted{% endif %} text-truncate">{{ t.title }}</span>
+            <li class="d-flex align-items-center gap-2 small p-2 rounded-3" style="background: var(--sf-bg);">
+              {% if t.is_completed %}
+                <span style="color: var(--sf-success);">{{ icon('check-circle', 16) }}</span>
+              {% else %}
+                <span class="sf-muted">{{ icon('clock', 16) }}</span>
+              {% endif %}
+              <span class="{% if t.is_completed %}text-decoration-line-through sf-muted{% else %}fw-medium{% endif %} text-truncate">{{ t.title }}</span>
             </li>
           {% endfor %}
         </ul>
@@ -239,17 +367,20 @@
   <div class="col-12 col-lg-6">
     <section class="sf-card p-3 p-md-4 h-100">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-        <h2 class="h6 fw-bold mb-0">Reminders</h2>
-        <span class="badge rounded-pill sf-badge-soft-neutral tabular-nums">{{ data.reminders|length }}</span>
+        <div class="d-flex align-items-center gap-2">
+          <h2 class="h6 fw-bold mb-0">Reminders</h2>
+          <span class="badge rounded-pill sf-badge-soft-pink tabular-nums">{{ data.reminders|length }}</span>
+        </div>
+        <span class="sf-muted">{{ icon('bell', 16) }}</span>
       </div>
       {% if data.reminders %}
         <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
           {% for rem in data.reminders[:4] %}
             <li>
-              <a href="{{ url_for(rem.endpoint, **rem.params) }}"
-                 class="d-flex align-items-start gap-2 text-decoration-none text-dark p-2 rounded-3"
-                 style="background-color: var(--sf-surface-subtle);">
-                <i class="bi {{ rem.icon }} mt-1 {% if rem.kind == 'danger' %}text-danger{% elif rem.kind == 'warning' %}text-warning{% else %}text-primary{% endif %}" aria-hidden="true"></i>
+              <a href="{{ url_for(rem.endpoint, **rem.params) }}" class="sf-reminder-tile">
+                <span class="mt-1 {% if rem.kind == 'danger' %}text-danger{% elif rem.kind == 'warning' %}text-warning{% else %}text-primary{% endif %}">
+                  {% if rem.kind == 'danger' %}{{ icon('alert-circle', 17) }}{% elif rem.kind == 'warning' %}{{ icon('clock', 17) }}{% else %}{{ icon('file-text', 17) }}{% endif %}
+                </span>
                 <div class="min-w-0">
                   <div class="fw-semibold small text-truncate">{{ rem.title }}</div>
                   <div class="sf-muted" style="font-size: 0.78rem;">{{ rem.detail }}</div>
@@ -259,49 +390,17 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="sf-muted small mb-0">
-          <i class="bi bi-check-circle text-success me-1" aria-hidden="true"></i>Nothing due within the next few days.
-        </p>
+        <div class="d-flex align-items-center gap-2 p-3 rounded-3 small" style="background: var(--sf-success-bg); color: var(--sf-success);">
+          {{ icon('check-circle', 18) }}
+          <span>Nothing due within the next few days.</span>
+        </div>
       {% endif %}
     </section>
   </div>
 </div>
+{% endblock %}
 
-<!-- Weekly progress full-width card -->
-<section class="sf-card p-3 p-md-4">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-      <h2 class="h6 fw-bold mb-0">Weekly progress</h2>
-      <p class="sf-muted small mb-0 tabular-nums">{{ data.week_range_label }} · Based on sessions, assignments, and daily tasks</p>
-    </div>
-    <a href="{{ url_for('progress.index') }}" class="sf-link small">View detailed progress →</a>
-  </div>
-
-  <div class="row g-4 align-items-center">
-    <div class="col-12 col-md-8">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="small fw-semibold">Completion rate</span>
-        <span class="fw-bold tabular-nums" style="color: var(--sf-secondary);">{{ data.weekly.completion_rate }}%</span>
-      </div>
-      <div class="progress rounded-pill" style="height: 10px; background-color: var(--sf-surface-subtle);"
-           role="progressbar" aria-valuenow="{{ data.weekly.completion_rate }}" aria-valuemin="0" aria-valuemax="100"
-           aria-label="Weekly completion rate">
-        <div class="progress-bar rounded-pill" style="width: {{ data.weekly.completion_rate }}%; background-color: var(--sf-secondary);"></div>
-      </div>
-      <div class="sf-muted small mt-2 tabular-nums">
-        {{ data.weekly.completed_items }} of {{ data.weekly.total_items }} weekly items completed ·
-        {{ '%.1f'|format(data.weekly.study_hours) }} hrs studied{% if data.weekly.target_hours > 0 %} of {{ '%.1f'|format(data.weekly.target_hours) }} hrs target{% endif %}
-      </div>
-    </div>
-
-    <div class="col-6 col-md-2 border-md-start">
-      <div class="sf-muted small">Study hours</div>
-      <div class="h4 fw-bold tabular-nums mb-0">{{ '%.1f'|format(data.weekly.study_hours) }} h</div>
-    </div>
-    <div class="col-6 col-md-2">
-      <div class="sf-muted small">Items done</div>
-      <div class="h4 fw-bold tabular-nums mb-0">{{ data.weekly.completed_items }}</div>
-    </div>
-  </div>
-</section>
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v=2) }}"></script>
 {% endblock %}

@@ -116,9 +116,12 @@ def _register_security_headers(app: Flask) -> None:
 
     @app.after_request
     def apply_headers(response):
+        is_debug = bool(app.config.get("DEBUG"))
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("X-Frame-Options", "DENY")
+        if not is_debug:
+            response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        frame_ancestors = "" if is_debug else "frame-ancestors 'none'; "
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; "
@@ -127,7 +130,7 @@ def _register_security_headers(app: Flask) -> None:
             "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; "
             "img-src 'self' data:; "
             "connect-src 'self'; "
-            "frame-ancestors 'none'; "
+            f"{frame_ancestors}"
             "base-uri 'self'; "
             "form-action 'self';",
         )
@@ -135,9 +138,12 @@ def _register_security_headers(app: Flask) -> None:
             response.headers.setdefault(
                 "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
             )
-        # Cache static assets (CSS/JS) in browsers to speed up page navigation.
+        # Cache static assets (CSS/JS) in production/testing; keep dev fresh for instant UI edits.
         if response.mimetype in ("text/css", "application/javascript", "text/javascript"):
-            response.headers["Cache-Control"] = "public, max-age=604800"
+            if app.config.get("DEBUG"):
+                response.headers["Cache-Control"] = "no-cache"
+            else:
+                response.headers["Cache-Control"] = "public, max-age=604800"
         # Prevent browsers from caching private authenticated HTML pages after logout.
         elif getattr(g, "user", None) is not None and response.mimetype == "text/html":
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"

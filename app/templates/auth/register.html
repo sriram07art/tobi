@@ -1,122 +1,164 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Create your account — {{ config.APP_NAME }}{% endblock %}
 
 {% block body %}
-<main class="min-vh-100 d-flex align-items-center justify-content-center p-3 py-5">
-  <div class="w-100" style="max-width: 440px;">
-    <div class="text-center mb-4">
-      <a href="{{ url_for('main.index') }}" class="d-inline-flex text-decoration-none mb-3" aria-label="{{ config.APP_NAME }} home">
-        <span class="sf-brand-mark sf-brand-mark-lg">
-          <i class="bi bi-mortarboard-fill fs-4" aria-hidden="true"></i>
-        </span>
-      </a>
-      <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.02em;">Create your account</h1>
-      <p class="sf-muted small mb-0">Plan your subjects, study sessions, assignments, and exams in one place.</p>
+<div class="sf-auth-wrapper">
+  <!-- Creative multi-colour gradient brand panel (desktop) -->
+  <section class="sf-auth-showcase" aria-hidden="true">
+    <a href="{{ url_for('main.index') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white">
+      <span class="sf-brand-mark sf-brand-mark-on-dark">{{ icon('graduation-cap', 22) }}</span>
+      <div>
+        <div class="fw-bold fs-5 lh-sm">{{ config.APP_NAME }}</div>
+        <div style="font-size: 0.78rem; color: rgba(255,255,255,0.78);">{{ config.APP_SUBTITLE }}</div>
+      </div>
+    </a>
+
+    <div class="my-auto" style="max-width: 440px;">
+      <h2 class="display-6 fw-bold mb-3" style="letter-spacing: -0.025em; line-height: 1.15;">
+        Build calmer, smarter study habits this semester.
+      </h2>
+      <p style="color: rgba(255,255,255,0.82);" class="fs-6 mb-4">
+        Create your free private workspace to manage courses, deadlines, exams, and weekly study targets in minutes.
+      </p>
+      <div class="d-flex flex-column gap-3">
+        <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
+          <span class="sf-icon-badge sm sf-bg-pink-purple">{{ icon('shield', 17) }}</span>
+          <div>
+            <div class="fw-semibold small">Private by design</div>
+            <div style="font-size: 0.78rem; color: rgba(255,255,255,0.75);">Your records are visible only to you</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
+          <span class="sf-icon-badge sm sf-bg-blue-cyan">{{ icon('sparkles', 17) }}</span>
+          <div>
+            <div class="fw-semibold small">Zero clutter, real data</div>
+            <div style="font-size: 0.78rem; color: rgba(255,255,255,0.75);">Live progress charts from your own sessions</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="sf-card p-4">
-      <form id="register-form" method="post" action="{{ url_for('auth.register') }}" novalidate>
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="font-size: 0.8rem; color: rgba(255,255,255,0.68);">
+      {{ config.APP_NAME }} · {{ config.APP_SUBTITLE }}
+    </div>
+  </section>
 
-        <div class="mb-3">
-          <label for="reg-name" class="form-label fw-semibold small mb-1">
-            Full name <span class="required-star" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="reg-name"
-            name="full_name"
-            type="text"
-            autocomplete="name"
-            maxlength="50"
-            value="{{ form_data.full_name }}"
-            placeholder="e.g. Asha Patel"
-            class="form-control sf-input {% if errors.full_name %}is-invalid{% endif %}"
-            required
-          >
-          {% if errors.full_name %}
-            <div class="sf-field-error" role="alert">{{ errors.full_name }}</div>
-          {% endif %}
-        </div>
+  <!-- Clean registration form panel -->
+  <main class="sf-auth-panel">
+    <div class="w-100" style="max-width: 440px;">
+      <div class="text-center text-lg-start mb-4">
+        <a href="{{ url_for('main.index') }}" class="d-inline-flex d-lg-none text-decoration-none mb-3" aria-label="{{ config.APP_NAME }} home">
+          <span class="sf-brand-mark sf-brand-mark-lg">{{ icon('graduation-cap', 26) }}</span>
+        </a>
+        <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.025em;">Create your account</h1>
+        <p class="sf-muted small mb-0">Plan your subjects, study sessions, assignments, and exams in one place.</p>
+      </div>
 
-        <div class="mb-3">
-          <label for="reg-email" class="form-label fw-semibold small mb-1">
-            University email <span class="required-star" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="reg-email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            maxlength="254"
-            value="{{ form_data.email }}"
-            placeholder="you@university.edu"
-            class="form-control sf-input {% if errors.email %}is-invalid{% endif %}"
-            required
-          >
-          {% if errors.email %}
-            <div class="sf-field-error" role="alert">{{ errors.email }}</div>
-          {% endif %}
-        </div>
+      <div class="sf-card p-4">
+        <form id="register-form" method="post" action="{{ url_for('auth.register') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <div class="mb-3">
-          <label for="reg-password" class="form-label fw-semibold small mb-1">
-            Password <span class="required-star" aria-hidden="true">*</span>
-          </label>
-          <div class="sf-password-wrapper">
+          <div class="mb-3">
+            <label for="reg-name" class="form-label fw-semibold small mb-1">
+              Full name <span class="required-star" aria-hidden="true">*</span>
+            </label>
             <input
-              id="reg-password"
-              name="password"
+              id="reg-name"
+              name="full_name"
+              type="text"
+              autocomplete="name"
+              maxlength="50"
+              value="{{ form_data.full_name }}"
+              placeholder="e.g. Asha Patel"
+              class="form-control sf-input {% if errors.full_name %}is-invalid{% endif %}"
+              required
+            >
+            {% if errors.full_name %}
+              <div class="sf-field-error" role="alert">{{ errors.full_name }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-email" class="form-label fw-semibold small mb-1">
+              University email <span class="required-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              value="{{ form_data.email }}"
+              placeholder="you@university.edu"
+              class="form-control sf-input {% if errors.email %}is-invalid{% endif %}"
+              required
+            >
+            {% if errors.email %}
+              <div class="sf-field-error" role="alert">{{ errors.email }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-password" class="form-label fw-semibold small mb-1">
+              Password <span class="required-star" aria-hidden="true">*</span>
+            </label>
+            <div class="sf-password-wrapper">
+              <input
+                id="reg-password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                maxlength="64"
+                aria-describedby="reg-password-help"
+                class="form-control sf-input {% if errors.password %}is-invalid{% endif %}"
+                required
+              >
+              <button
+                type="button"
+                class="sf-password-toggle"
+                data-toggle-password="reg-password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <span class="small fw-semibold">Show</span>
+              </button>
+            </div>
+            <div id="reg-password-help" class="sf-muted small mt-1">
+              Use 8 to 64 characters with a letter and a number.
+            </div>
+            {% if errors.password %}
+              <div class="sf-field-error" role="alert">{{ errors.password }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="reg-confirm" class="form-label fw-semibold small mb-1">
+              Confirm password <span class="required-star" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-confirm"
+              name="confirm_password"
               type="password"
               autocomplete="new-password"
               maxlength="64"
-              aria-describedby="reg-password-help"
-              class="form-control sf-input {% if errors.password %}is-invalid{% endif %}"
+              class="form-control sf-input {% if errors.confirm_password %}is-invalid{% endif %}"
               required
             >
-            <button
-              type="button"
-              class="sf-password-toggle"
-              data-toggle-password="reg-password"
-              aria-label="Show password"
-              aria-pressed="false"
-            >
-              <i class="bi bi-eye" aria-hidden="true"></i>
-            </button>
+            {% if errors.confirm_password %}
+              <div class="sf-field-error" role="alert">{{ errors.confirm_password }}</div>
+            {% endif %}
           </div>
-          <div id="reg-password-help" class="sf-muted small mt-1">
-            Use 8 to 64 characters with a letter and a number.
-          </div>
-          {% if errors.password %}
-            <div class="sf-field-error" role="alert">{{ errors.password }}</div>
-          {% endif %}
-        </div>
 
-        <div class="mb-4">
-          <label for="reg-confirm" class="form-label fw-semibold small mb-1">
-            Confirm password <span class="required-star" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="reg-confirm"
-            name="confirm_password"
-            type="password"
-            autocomplete="new-password"
-            maxlength="64"
-            class="form-control sf-input {% if errors.confirm_password %}is-invalid{% endif %}"
-            required
-          >
-          {% if errors.confirm_password %}
-            <div class="sf-field-error" role="alert">{{ errors.confirm_password }}</div>
-          {% endif %}
-        </div>
+          <button type="submit" class="btn btn-sf-primary w-100">Create account</button>
+        </form>
+      </div>
 
-        <button type="submit" class="btn btn-sf-primary w-100">Create account</button>
-      </form>
+      <p class="text-center sf-muted small mt-3 mb-0">
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}" class="sf-link">Log in</a>
+      </p>
     </div>
-
-    <p class="text-center sf-muted small mt-3 mb-0">
-      Already have an account?
-      <a href="{{ url_for('auth.login') }}" class="sf-link">Log in</a>
-    </p>
-  </div>
-</main>
+  </main>
+</div>
 {% endblock %}

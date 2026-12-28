@@ -90,6 +90,7 @@ def test_empty_state_dashboard_and_progress_have_no_fake_data(client):
     assert payload["completion_rate"] == 0
     assert len(payload["daily_hours"]) == 7
     assert len(payload["weekly_trend"]) == 4
+    assert payload["subject_breakdown"] == []
 
 
 def test_progress_data_requires_authentication(client):

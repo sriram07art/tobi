@@ -1,10 +1,11 @@
 {% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Progress — {{ config.APP_NAME }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Progress</h1>
+    <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.025em;">Study Progress</h1>
     <p class="sf-muted small mb-0">Weekly study habits &amp; subject targets</p>
   </div>
 
@@ -22,53 +23,47 @@
 
     <div class="btn-group" role="group" aria-label="Week navigation">
       <a href="{{ url_for('progress.index', date=data.prev_week, subject_id=data.selected_subject_id or '') }}"
-         class="btn btn-sf-outline px-2 d-inline-flex align-items-center" aria-label="Previous week">
-        <i class="bi bi-chevron-left"></i>
+         class="btn btn-sf-outline px-2" aria-label="Previous week">
+        {{ icon('chevron-left', 16) }}
       </a>
-      <span class="btn btn-sf-outline px-3 d-inline-flex align-items-center small fw-semibold tabular-nums" style="pointer-events: none;">
+      <span class="btn btn-sf-outline px-3 small fw-semibold tabular-nums" style="pointer-events: none;">
         {{ data.week_label }}
       </span>
       <a href="{{ url_for('progress.index', date=data.next_week, subject_id=data.selected_subject_id or '') }}"
-         class="btn btn-sf-outline px-2 d-inline-flex align-items-center" aria-label="Next week">
-        <i class="bi bi-chevron-right"></i>
+         class="btn btn-sf-outline px-2" aria-label="Next week">
+        {{ icon('chevron-right', 16) }}
       </a>
     </div>
   </div>
 </div>
 
-<!-- 3 KPI cards matching Stitch progress_desktop -->
+<!-- 3 Gradient KPI cards -->
 <div class="row g-3 mb-4">
   <div class="col-12 col-md-4">
-    <div class="sf-card p-3 p-md-4 d-flex align-items-center justify-content-between">
+    <div class="sf-stat-card accent-blue d-flex align-items-center justify-content-between">
       <div>
-        <div class="sf-muted small text-uppercase fw-semibold" style="letter-spacing: 0.04em;">Study hours</div>
-        <div class="h3 fw-bold tabular-nums mb-0 mt-1">{{ data.study_hours }} h</div>
+        <div class="sf-stat-label mb-1">Study hours</div>
+        <div class="sf-stat-value">{{ '%.1f'|format(data.study_hours) }} h</div>
       </div>
-      <span class="sf-brand-mark" style="background: var(--sf-secondary-container); color: var(--sf-on-secondary-container);" aria-hidden="true">
-        <i class="bi bi-clock fs-5"></i>
-      </span>
+      <span class="sf-icon-badge sf-bg-blue-cyan">{{ icon('clock', 20) }}</span>
     </div>
   </div>
   <div class="col-12 col-md-4">
-    <div class="sf-card p-3 p-md-4 d-flex align-items-center justify-content-between">
+    <div class="sf-stat-card accent-purple d-flex align-items-center justify-content-between">
       <div>
-        <div class="sf-muted small text-uppercase fw-semibold" style="letter-spacing: 0.04em;">Completed</div>
-        <div class="h3 fw-bold tabular-nums mb-0 mt-1">{{ data.completed_items }} item{{ '' if data.completed_items == 1 else 's' }}</div>
+        <div class="sf-stat-label mb-1">Completed</div>
+        <div class="sf-stat-value">{{ data.completed_items }} item{{ '' if data.completed_items == 1 else 's' }}</div>
       </div>
-      <span class="sf-brand-mark" style="background: var(--sf-primary-container); color: var(--sf-primary);" aria-hidden="true">
-        <i class="bi bi-check-circle fs-5"></i>
-      </span>
+      <span class="sf-icon-badge sf-bg-purple-blue">{{ icon('check-circle', 20) }}</span>
     </div>
   </div>
   <div class="col-12 col-md-4">
-    <div class="sf-card p-3 p-md-4 d-flex align-items-center justify-content-between">
+    <div class="sf-stat-card accent-orange d-flex align-items-center justify-content-between">
       <div>
-        <div class="sf-muted small text-uppercase fw-semibold" style="letter-spacing: 0.04em;">Completion rate</div>
-        <div class="h3 fw-bold tabular-nums mb-0 mt-1" style="color: var(--sf-secondary);">{{ data.completion_rate }}%</div>
+        <div class="sf-stat-label mb-1">Completion rate</div>
+        <div class="sf-stat-value sf-gradient-text">{{ data.completion_rate }}%</div>
       </div>
-      <span class="sf-brand-mark" style="background: var(--sf-success-bg); color: var(--sf-success);" aria-hidden="true">
-        <i class="bi bi-graph-up-arrow fs-5"></i>
-      </span>
+      <span class="sf-icon-badge sf-bg-orange-pink">{{ icon('trending-up', 20) }}</span>
     </div>
   </div>
 </div>
@@ -80,9 +75,9 @@
     <section class="sf-card p-3 p-md-4 h-100">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h2 class="h6 fw-bold mb-0">Daily study hours</h2>
-        <span class="sf-muted small">Mon – Sun</span>
+        <span class="badge rounded-pill sf-badge-soft-cyan">Mon – Sun</span>
       </div>
-      <div style="height: 200px; position: relative;">
+      <div style="height: 210px; position: relative;">
         <canvas id="dailyHoursChart" role="img" aria-label="Bar chart of daily completed study hours from Monday to Sunday"></canvas>
       </div>
       <table class="table table-sm mb-0 mt-3 small">
@@ -93,7 +88,7 @@
         <tbody>
           {% for row in data.daily_hours %}
             <tr>
-              <td>{{ row.day }}</td>
+              <td class="fw-medium">{{ row.day }}</td>
               <td class="text-end tabular-nums">{{ '%.1f'|format(row.hours) }} h</td>
             </tr>
           {% endfor %}
@@ -106,9 +101,9 @@
     <section class="sf-card p-3 p-md-4 h-100">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h2 class="h6 fw-bold mb-0">4-week trend</h2>
-        <span class="sf-muted small">Hours / week</span>
+        <span class="badge rounded-pill sf-badge-soft-pink">Hours / week</span>
       </div>
-      <div style="height: 200px; position: relative;">
+      <div style="height: 210px; position: relative;">
         <canvas id="weeklyTrendChart" role="img" aria-label="Bar chart comparing total completed study hours across the last four weeks"></canvas>
       </div>
       <table class="table table-sm mb-0 mt-3 small">
@@ -119,7 +114,7 @@
         <tbody>
           {% for w in data.weekly_trend %}
             <tr>
-              <td>{{ w.label }} <span class="sf-muted">({{ w.range_label }})</span></td>
+              <td><span class="fw-medium">{{ w.label }}</span> <span class="sf-muted">({{ w.range_label }})</span></td>
               <td class="text-end tabular-nums">{{ '%.1f'|format(w.hours) }} h</td>
             </tr>
           {% endfor %}
@@ -140,26 +135,29 @@
     <div class="row g-3">
       {% for s in data.subject_breakdown %}
         <div class="col-12 col-md-6">
-          <div class="d-flex justify-content-between align-items-center small mb-1">
-            <span class="fw-semibold">
-              <span class="sf-color-dot me-1" style="width: 8px; height: 8px; background-color: {{ s.color }};"></span>
-              {{ s.name }}
-            </span>
-            <span class="sf-muted tabular-nums">
-              {{ '%.1f'|format(s.logged_hours) }} / {{ '%.1f'|format(s.target_hours) }} h
-              {% if s.target_hours > 0 %}({{ s.pct }}%){% endif %}
-            </span>
-          </div>
-          <div class="progress rounded-pill" style="height: 8px; background-color: var(--sf-surface-subtle);">
-            <div class="progress-bar rounded-pill" style="width: {{ s.bar_pct }}%; background-color: {{ s.color }};"></div>
+          <div class="p-3 rounded-4" style="background: var(--sf-bg); border: 1px solid var(--sf-border);">
+            <div class="d-flex justify-content-between align-items-center small mb-2">
+              <span class="fw-semibold">
+                <span class="sf-color-dot me-1" style="width: 9px; height: 9px; background-color: {{ s.color }};"></span>
+                {{ s.name }}
+              </span>
+              <span class="sf-muted tabular-nums fw-medium">
+                {{ '%.1f'|format(s.logged_hours) }} / {{ '%.1f'|format(s.target_hours) }} h
+                {% if s.target_hours > 0 %}({{ s.pct }}%){% endif %}
+              </span>
+            </div>
+            <div class="sf-progress sm">
+              <div class="sf-progress-bar" style="width: {{ s.bar_pct }}%; background: {{ s.color }};"></div>
+            </div>
           </div>
         </div>
       {% endfor %}
     </div>
   {% else %}
     <div class="sf-empty py-3">
+      <div class="sf-empty-icon">{{ icon('bar-chart', 24) }}</div>
       <p class="sf-muted small mb-2">No subjects yet. Add subjects and complete study sessions to track targets here.</p>
-      <a href="{{ url_for('subjects.index') }}" class="sf-link small">Go to Subjects →</a>
+      <a href="{{ url_for('subjects.index') }}" class="sf-link small">Go to Subjects {{ icon('arrow-right', 14) }}</a>
     </div>
   {% endif %}
 </section>
@@ -167,5 +165,5 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+<script src="{{ url_for('static', filename='js/progress.js', v=2) }}"></script>
 {% endblock %}

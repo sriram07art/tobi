@@ -1,129 +1,181 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% set page_titles = {
+  'dashboard': 'Dashboard',
+  'subjects': 'Subjects',
+  'planner': 'Weekly Timetable',
+  'assignments': 'Assignments',
+  'tasks': 'Daily Tasks',
+  'exams': 'Exams',
+  'progress': 'Study Progress',
+  'profile': 'Profile & Settings'
+} %}
 
 {% block body %}
 <div class="sf-shell">
-  <!-- Mobile top bar -->
-  <header class="d-lg-none bg-white border-bottom px-3 py-2 d-flex align-items-center justify-content-between">
-    <a href="{{ url_for('dashboard.index') }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
-      <span class="sf-brand-mark" style="width: 36px; height: 36px;" aria-hidden="true">
-        <i class="bi bi-mortarboard-fill"></i>
+  <!-- Desktop persistent gradient sidebar -->
+  <aside class="sf-sidebar d-none d-lg-flex" aria-label="Main navigation">
+    <a href="{{ url_for('dashboard.index') }}" class="d-flex align-items-center gap-2 px-2 py-2 mb-3 text-decoration-none text-white">
+      <span class="sf-brand-mark sf-brand-mark-on-dark">
+        {{ icon('graduation-cap', 22) }}
       </span>
-      <span class="fw-bold">{{ config.APP_NAME }}</span>
-    </a>
-    <a href="{{ url_for('profile.index') }}" class="sf-avatar text-decoration-none" aria-label="Profile and settings">
-      {{ g.user.full_name[0]|upper }}
-    </a>
-  </header>
-
-  <!-- Desktop persistent sidebar -->
-  <aside class="sf-sidebar d-none d-lg-flex p-3" aria-label="Main navigation">
-    <a href="{{ url_for('dashboard.index') }}" class="d-flex align-items-center gap-2 px-2 py-2 mb-3 text-decoration-none text-dark">
-      <span class="sf-brand-mark" aria-hidden="true">
-        <i class="bi bi-mortarboard-fill fs-5"></i>
-      </span>
-      <div>
-        <div class="fw-bold lh-sm">{{ config.APP_NAME }}</div>
-        <div class="sf-muted" style="font-size: 0.75rem;">{{ config.APP_SUBTITLE }}</div>
+      <div class="min-w-0">
+        <div class="fw-bold lh-sm fs-6">{{ config.APP_NAME }}</div>
+        <div class="text-truncate" style="font-size: 0.7rem; color: rgba(255,255,255,0.72);">Smart Academic Companion</div>
       </div>
     </a>
 
     <nav class="d-flex flex-column gap-1 flex-grow-1">
+      <div class="sf-sidebar-section-label">Overview</div>
       <a href="{{ url_for('dashboard.index') }}"
          class="sf-nav-link {% if active_page == 'dashboard' %}active{% endif %}">
-        <i class="bi bi-grid" aria-hidden="true"></i> Dashboard
+        {{ icon('dashboard', 18) }} Dashboard
       </a>
+
+      <div class="sf-sidebar-section-label">Academics</div>
       <a href="{{ url_for('subjects.index') }}"
          class="sf-nav-link {% if active_page == 'subjects' %}active{% endif %}">
-        <i class="bi bi-book" aria-hidden="true"></i> Subjects
+        {{ icon('book', 18) }} Subjects
       </a>
       <a href="{{ url_for('planner.index') }}"
          class="sf-nav-link {% if active_page == 'planner' %}active{% endif %}">
-        <i class="bi bi-calendar3" aria-hidden="true"></i> Planner
+        {{ icon('calendar', 18) }} Planner
       </a>
       <a href="{{ url_for('assignments.index') }}"
          class="sf-nav-link {% if active_page == 'assignments' %}active{% endif %}">
-        <i class="bi bi-check2-square" aria-hidden="true"></i> Assignments
+        {{ icon('clipboard-check', 18) }} Assignments
       </a>
       <a href="{{ url_for('tasks.index') }}"
          class="sf-nav-link {% if active_page == 'tasks' %}active{% endif %}">
-        <i class="bi bi-list-check" aria-hidden="true"></i> Daily Tasks
+        {{ icon('list-checks', 18) }} Daily Tasks
       </a>
       <a href="{{ url_for('exams.index') }}"
          class="sf-nav-link {% if active_page == 'exams' %}active{% endif %}">
-        <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Exams
+        {{ icon('file-text', 18) }} Exams
       </a>
+
+      <div class="sf-sidebar-section-label">Insights</div>
       <a href="{{ url_for('progress.index') }}"
          class="sf-nav-link {% if active_page == 'progress' %}active{% endif %}">
-        <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Progress
+        {{ icon('bar-chart', 18) }} Progress
       </a>
+
+      <div class="sf-sidebar-section-label">Account</div>
       <a href="{{ url_for('profile.index') }}"
          class="sf-nav-link {% if active_page == 'profile' %}active{% endif %}">
-        <i class="bi bi-person" aria-hidden="true"></i> Profile
+        {{ icon('user', 18) }} Profile
       </a>
       {% block sidebar_extra %}{% endblock %}
     </nav>
 
-    <div class="border-top pt-3 mt-3">
-      <a href="{{ url_for('profile.index') }}" class="d-flex align-items-center gap-2 px-1 mb-2 text-decoration-none text-dark">
-        <span class="sf-avatar" aria-hidden="true">{{ g.user.full_name[0]|upper }}</span>
+    <div class="sf-sidebar-footer">
+      <a href="{{ url_for('profile.index') }}" class="d-flex align-items-center gap-2 px-2 py-2 mb-2 rounded-3 text-decoration-none text-white"
+         style="background: rgba(255,255,255,0.1);">
+        <span class="sf-avatar">{{ g.user.full_name[0]|upper }}</span>
         <div class="min-w-0">
           <div class="fw-semibold small text-truncate">{{ g.user.full_name }}</div>
-          <div class="sf-muted text-truncate" style="font-size: 0.75rem;">
+          <div class="text-truncate" style="font-size: 0.72rem; color: rgba(255,255,255,0.72);">
             {{ g.user.academic_label or g.user.email }}
           </div>
         </div>
       </a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-sf-outline w-100 btn-sm" style="min-height: 38px;">
-          <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
+        <button type="submit" class="btn-sf-glass w-100">
+          {{ icon('log-out', 16) }} Log out
         </button>
       </form>
     </div>
   </aside>
 
-  <!-- Main content -->
-  <main class="sf-main">
-    <div class="mx-auto" style="max-width: 1200px;">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="d-flex flex-column gap-2 mb-3">
-            {% for category, message in messages %}
-              <div class="p-3 small {% if category == 'success' %}sf-alert-success{% elif category in ('error', 'danger') %}sf-alert-danger{% elif category == 'warning' %}sf-alert-warning{% else %}sf-alert-info{% endif %}" role="alert">
-                <i class="bi {% if category == 'success' %}bi-check-circle{% elif category in ('error', 'danger') %}bi-exclamation-circle{% elif category == 'warning' %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %} me-2" aria-hidden="true"></i>{{ message }}
-              </div>
-            {% endfor %}
+  <!-- Right column: sticky top bar + main content -->
+  <div class="sf-content-wrap">
+    <header class="sf-topbar">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <a href="{{ url_for('dashboard.index') }}" class="d-lg-none d-inline-flex align-items-center gap-2 text-decoration-none text-dark">
+          <span class="sf-brand-mark" style="width: 34px; height: 34px; border-radius: 10px;">
+            {{ icon('graduation-cap', 18) }}
+          </span>
+        </a>
+        <div class="min-w-0">
+          <div class="fw-bold text-truncate lh-sm" style="font-size: 0.98rem;">
+            {{ page_titles.get(active_page, config.APP_NAME) }}
           </div>
-        {% endif %}
-      {% endwith %}
+          <div class="sf-muted d-none d-sm-block text-truncate" style="font-size: 0.75rem;">
+            {{ config.APP_SUBTITLE }}
+          </div>
+        </div>
+      </div>
 
-      {% block content %}{% endblock %}
-    </div>
-  </main>
+      <div class="d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button type="button" class="btn btn-sf-outline btn-sm dropdown-toggle" style="min-height: 38px; padding: 0 0.9rem;"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            {{ icon('plus', 15) }} <span class="d-none d-sm-inline">Quick add</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow border mt-2 p-1" style="min-width: 210px;">
+            <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('subjects.index') }}">{{ icon('book', 15, 'text-primary') }} Add subject</a></li>
+            <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('planner.index') }}">{{ icon('calendar', 15, 'text-info') }} Plan study session</a></li>
+            <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('assignments.index') }}">{{ icon('clipboard-check', 15, 'text-danger') }} Add assignment</a></li>
+            <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('exams.index') }}">{{ icon('file-text', 15, 'text-warning') }} Add exam</a></li>
+            <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('tasks.index') }}">{{ icon('list-checks', 15, 'text-success') }} Add daily task</a></li>
+          </ul>
+        </div>
 
-  <!-- Mobile bottom navigation bar (Stitch spec: Home, Planner, Tasks, Exams, More) -->
+        <a href="{{ url_for('profile.index') }}" class="sf-avatar text-decoration-none" aria-label="Profile and settings"
+           title="{{ g.user.full_name }}">
+          {{ g.user.full_name[0]|upper }}
+        </a>
+      </div>
+    </header>
+
+    <main class="sf-main">
+      <div class="mx-auto" style="max-width: 1240px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="d-flex flex-column gap-2 mb-4">
+              {% for category, message in messages %}
+                <div class="p-3 small d-flex align-items-center gap-2 fw-medium {% if category == 'success' %}sf-alert-success{% elif category in ('error', 'danger') %}sf-alert-danger{% elif category == 'warning' %}sf-alert-warning{% else %}sf-alert-info{% endif %}" role="alert">
+                  {% if category == 'success' %}{{ icon('check-circle', 16) }}
+                  {% elif category in ('error', 'danger') %}{{ icon('alert-circle', 16) }}
+                  {% elif category == 'warning' %}{{ icon('alert-triangle', 16) }}
+                  {% else %}{{ icon('info', 16) }}{% endif %}
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile bottom navigation bar -->
   <nav class="sf-bottom-nav d-lg-none" aria-label="Mobile navigation">
     <a href="{{ url_for('dashboard.index') }}" class="sf-bottom-link {% if active_page == 'dashboard' %}active{% endif %}">
-      <i class="bi bi-house" aria-hidden="true"></i><span>Home</span>
+      {{ icon('home', 19) }}<span>Home</span>
     </a>
     <a href="{{ url_for('planner.index') }}" class="sf-bottom-link {% if active_page == 'planner' %}active{% endif %}">
-      <i class="bi bi-calendar3" aria-hidden="true"></i><span>Planner</span>
+      {{ icon('calendar', 19) }}<span>Planner</span>
     </a>
     <a href="{{ url_for('assignments.index') }}" class="sf-bottom-link {% if active_page == 'assignments' %}active{% endif %}">
-      <i class="bi bi-check2-square" aria-hidden="true"></i><span>Tasks</span>
+      {{ icon('clipboard-check', 19) }}<span>Tasks</span>
     </a>
     <a href="{{ url_for('exams.index') }}" class="sf-bottom-link {% if active_page == 'exams' %}active{% endif %}">
-      <i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Exams</span>
+      {{ icon('file-text', 19) }}<span>Exams</span>
     </a>
     <button type="button" class="sf-bottom-link {% if active_page in ('subjects', 'tasks', 'progress', 'profile') %}active{% endif %}"
             data-bs-toggle="offcanvas" data-bs-target="#mobileMoreSheet" aria-controls="mobileMoreSheet">
-      <i class="bi bi-list" aria-hidden="true"></i><span>More</span>
+      {{ icon('menu', 19) }}<span>More</span>
     </button>
   </nav>
 
-  <!-- Mobile "More" sheet matching Stitch more_menu_mobile -->
+  <!-- Mobile "More" offcanvas sheet -->
   <div class="offcanvas offcanvas-bottom rounded-top-4 d-lg-none" tabindex="-1" id="mobileMoreSheet"
-       aria-labelledby="mobileMoreTitle" style="height: auto; max-height: 80vh;">
+       aria-labelledby="mobileMoreTitle" style="height: auto; max-height: 82vh;">
     <div class="offcanvas-header border-bottom">
       <h2 class="h6 fw-bold mb-0" id="mobileMoreTitle">More</h2>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -131,44 +183,36 @@
     <div class="offcanvas-body d-flex flex-column gap-2 pb-4">
       <a href="{{ url_for('subjects.index') }}" class="sf-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
         <span class="d-flex align-items-center gap-3">
-          <span class="sf-brand-mark" style="width: 38px; height: 38px; background: var(--sf-primary-tint); color: var(--sf-primary);">
-            <i class="bi bi-book"></i>
-          </span>
+          <span class="sf-icon-badge sm sf-bg-purple-blue">{{ icon('book', 17) }}</span>
           <span class="fw-semibold">Subjects</span>
         </span>
-        <i class="bi bi-chevron-right sf-muted"></i>
+        {{ icon('chevron-right', 18, 'sf-muted') }}
       </a>
       <a href="{{ url_for('tasks.index') }}" class="sf-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
         <span class="d-flex align-items-center gap-3">
-          <span class="sf-brand-mark" style="width: 38px; height: 38px; background: var(--sf-secondary-container); color: var(--sf-on-secondary-container);">
-            <i class="bi bi-list-check"></i>
-          </span>
+          <span class="sf-icon-badge sm sf-bg-cyan-blue">{{ icon('list-checks', 17) }}</span>
           <span class="fw-semibold">Daily Tasks</span>
         </span>
-        <i class="bi bi-chevron-right sf-muted"></i>
+        {{ icon('chevron-right', 18, 'sf-muted') }}
       </a>
       <a href="{{ url_for('progress.index') }}" class="sf-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
         <span class="d-flex align-items-center gap-3">
-          <span class="sf-brand-mark" style="width: 38px; height: 38px; background: var(--sf-primary-container); color: var(--sf-primary);">
-            <i class="bi bi-bar-chart-line"></i>
-          </span>
-          <span class="fw-semibold">Progress</span>
+          <span class="sf-icon-badge sm sf-bg-orange-pink">{{ icon('bar-chart', 17) }}</span>
+          <span class="fw-semibold">Study Progress</span>
         </span>
-        <i class="bi bi-chevron-right sf-muted"></i>
+        {{ icon('chevron-right', 18, 'sf-muted') }}
       </a>
       <a href="{{ url_for('profile.index') }}" class="sf-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
         <span class="d-flex align-items-center gap-3">
-          <span class="sf-brand-mark" style="width: 38px; height: 38px; background: var(--sf-surface-subtle); color: var(--sf-text);">
-            <i class="bi bi-person"></i>
-          </span>
+          <span class="sf-icon-badge sm sf-bg-pink-purple">{{ icon('user', 17) }}</span>
           <span class="fw-semibold">Profile &amp; Settings</span>
         </span>
-        <i class="bi bi-chevron-right sf-muted"></i>
+        {{ icon('chevron-right', 18, 'sf-muted') }}
       </a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="mt-2">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-sf-outline w-100 text-danger">
-          <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
+        <button type="submit" class="btn btn-sf-danger w-100">
+          {{ icon('log-out', 16) }} Log out
         </button>
       </form>
     </div>

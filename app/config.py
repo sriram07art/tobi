@@ -29,7 +29,7 @@ class BaseConfig:
     """Settings shared across all environments."""
 
     APP_NAME = "StudyFlow"
-    APP_SUBTITLE = "Student Planner"
+    APP_SUBTITLE = "Your Smart Academic Companion"
 
     # Session and cookie security defaults (NFR-06).
     SESSION_COOKIE_HTTPONLY = True

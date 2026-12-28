@@ -18,6 +18,10 @@ document.addEventListener("DOMContentLoaded", () => {
         icon.classList.toggle("bi-eye", showing);
         icon.classList.toggle("bi-eye-slash", !showing);
       }
+      const label = button.querySelector("span");
+      if (label) {
+        label.textContent = showing ? "Show" : "Hide";
+      }
     });
   });
 

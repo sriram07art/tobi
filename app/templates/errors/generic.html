@@ -1,36 +1,28 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Error {{ status_code }} — {{ config.APP_NAME }}{% endblock %}
 
 {% block body %}
-<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3"
+      style="background: radial-gradient(ellipse at top right, rgba(249,115,22,0.12), transparent 50%), var(--sf-bg);">
   <div class="w-100" style="max-width: 480px;">
     <div class="d-flex align-items-center gap-2 mb-3">
-      <div class="sf-brand-mark" style="width: 36px; height: 36px;" aria-hidden="true">
-        <i class="bi bi-mortarboard-fill"></i>
-      </div>
+      <div class="sf-brand-mark" style="width: 36px; height: 36px; border-radius: 10px;">{{ icon('graduation-cap', 18) }}</div>
       <span class="fw-bold">{{ config.APP_NAME }}</span>
     </div>
 
     <div class="sf-card p-4 p-sm-5 text-center">
-      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-           style="width: 56px; height: 56px; background-color: var(--sf-warning-bg); color: var(--sf-warning);"
-           aria-hidden="true">
-        <i class="bi bi-shield-exclamation fs-4"></i>
+      <div class="sf-icon-badge sf-bg-orange-pink mx-auto mb-3" style="width: 60px; height: 60px; border-radius: 18px;">
+        {{ icon('shield', 28) }}
       </div>
-      <p class="small fw-semibold text-uppercase mb-1" style="color: var(--sf-warning); letter-spacing: 0.04em;">
-        Error {{ status_code }}
-      </p>
+      <p class="small fw-bold text-uppercase mb-1" style="color: var(--sf-orange-dark); letter-spacing: 0.06em;">Error {{ status_code }}</p>
       <h1 class="h4 fw-bold mb-2">{{ title }}</h1>
       <p class="sf-muted mb-4">{{ message }}</p>
       <div class="d-flex flex-wrap justify-content-center gap-2">
         {% if g.user %}
-          <a href="{{ url_for('dashboard.index') }}" class="btn btn-sf-primary px-4">
-            <i class="bi bi-grid me-1" aria-hidden="true"></i>Go to Dashboard
-          </a>
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-sf-primary px-4">{{ icon('dashboard', 16) }} Go to Dashboard</a>
         {% else %}
-          <a href="{{ url_for('auth.login') }}" class="btn btn-sf-primary px-4">
-            Back to Login
-          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sf-primary px-4">Back to Login</a>
         {% endif %}
       </div>
     </div>

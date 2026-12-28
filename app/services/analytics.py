@@ -295,12 +295,39 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
     ).fetchone()
     weekly_target_hours = round(float(target_row["total_target"] or 0), 1)
 
-    has_any_subjects = (
-        db.execute(
-            "SELECT 1 FROM subjects WHERE user_id = ? LIMIT 1;", (user_id,)
-        ).fetchone()
-        is not None
-    )
+    # 8. Overall KPI totals for the dashboard stat cards (all real SQL counts)
+    total_subjects = db.execute(
+        "SELECT COUNT(*) FROM subjects WHERE user_id = ?;", (user_id,)
+    ).fetchone()[0]
+    asgn_totals = db.execute(
+        """
+        SELECT COUNT(*) AS total,
+               SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) AS done
+        FROM assignments
+        WHERE user_id = ?;
+        """,
+        (user_id,),
+    ).fetchone()
+    task_totals = db.execute(
+        """
+        SELECT COUNT(*) AS total,
+               SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) AS done
+        FROM tasks
+        WHERE user_id = ?;
+        """,
+        (user_id,),
+    ).fetchone()
+    total_assignments = asgn_totals["total"] or 0
+    done_assignments = asgn_totals["done"] or 0
+    total_tasks_all = task_totals["total"] or 0
+    done_tasks_all = task_totals["done"] or 0
+    pending_tasks = (total_assignments - done_assignments) + (total_tasks_all - done_tasks_all)
+    completed_tasks = done_assignments + done_tasks_all
+
+    # Reuse weekly subject breakdown calculation for the dashboard subject chart.
+    subject_breakdown = get_progress_data(db, user_id, selected_date=today, now=now)["subject_breakdown"]
+
+    has_any_subjects = total_subjects > 0
 
     return {
         "today_label": today.strftime("%A, %d %B %Y"),
@@ -322,6 +349,13 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
             "total_items": total_weekly_items,
             "completion_rate": completion_rate,
         },
+        "totals": {
+            "total_subjects": total_subjects,
+            "total_assignments": total_assignments,
+            "pending_tasks": pending_tasks,
+            "completed_tasks": completed_tasks,
+        },
+        "subject_breakdown": subject_breakdown,
         "has_any_subjects": has_any_subjects,
     }
 
