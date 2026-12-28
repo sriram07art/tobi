@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ config.APP_NAME }} — {{ config.APP_SUBTITLE }}{% endblock %}
+
+{% block body %}
+<header class="border-bottom bg-white">
+  <div class="container py-3 d-flex align-items-center justify-content-between" style="max-width: 1120px;">
+    <a href="{{ url_for('main.index') }}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+      <div class="sf-brand-mark" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill fs-5"></i>
+      </div>
+      <div>
+        <div class="fw-bold lh-sm">{{ config.APP_NAME }}</div>
+        <div class="sf-muted" style="font-size: 0.75rem;">{{ config.APP_SUBTITLE }}</div>
+      </div>
+    </a>
+
+    <div class="d-flex align-items-center gap-2">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-sf-outline px-3">Log in</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-sf-primary px-3">Create account</a>
+    </div>
+  </div>
+</header>
+
+<main class="container py-5" style="max-width: 1120px;">
+  <div class="row align-items-center g-5 py-lg-4">
+    <div class="col-lg-7">
+      <span class="badge rounded-pill sf-badge-soft-primary px-3 py-2 mb-3">
+        Calm academic planning for college students
+      </span>
+      <h1 class="display-6 fw-bold mb-3" style="letter-spacing: -0.02em;">
+        Plan your subjects, sessions, deadlines, and exams in one place.
+      </h1>
+      <p class="sf-muted fs-5 mb-4">
+        StudyFlow keeps every course, study block, assignment deadline, and exam countdown
+        organized in your own private workspace—no clutter, no noise.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-sf-primary px-4 d-inline-flex align-items-center gap-2">
+          Get started free <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-sf-outline px-4 d-inline-flex align-items-center">
+          Log in
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="sf-card p-4">
+        <h2 class="h6 fw-semibold mb-3">What you can organize</h2>
+        <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+          <li class="d-flex gap-3">
+            <span class="sf-brand-mark" style="width: 36px; height: 36px; background: var(--sf-primary-tint); color: var(--sf-primary);" aria-hidden="true">
+              <i class="bi bi-book"></i>
+            </span>
+            <div>
+              <div class="fw-semibold small">Subjects &amp; Weekly Targets</div>
+              <div class="sf-muted small">Track courses, codes, colors, and study goals.</div>
+            </div>
+          </li>
+          <li class="d-flex gap-3">
+            <span class="sf-brand-mark" style="width: 36px; height: 36px; background: var(--sf-primary-tint); color: var(--sf-primary);" aria-hidden="true">
+              <i class="bi bi-calendar3"></i>
+            </span>
+            <div>
+              <div class="fw-semibold small">Daily &amp; Weekly Study Planner</div>
+              <div class="sf-muted small">Schedule study blocks and mark them completed.</div>
+            </div>
+          </li>
+          <li class="d-flex gap-3">
+            <span class="sf-brand-mark" style="width: 36px; height: 36px; background: var(--sf-warning-bg); color: var(--sf-warning);" aria-hidden="true">
+              <i class="bi bi-check2-square"></i>
+            </span>
+            <div>
+              <div class="fw-semibold small">Assignments &amp; Daily Tasks</div>
+              <div class="sf-muted small">Never miss a deadline with priority and overdue alerts.</div>
+            </div>
+          </li>
+          <li class="d-flex gap-3">
+            <span class="sf-brand-mark" style="width: 36px; height: 36px; background: var(--sf-secondary-container); color: var(--sf-on-secondary-container);" aria-hidden="true">
+              <i class="bi bi-bar-chart-line"></i>
+            </span>
+            <div>
+              <div class="fw-semibold small">Exams &amp; Real Progress Tracking</div>
+              <div class="sf-muted small">View countdowns, completion rates, and logged hours.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

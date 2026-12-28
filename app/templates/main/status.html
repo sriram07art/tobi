@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Phase 1 Setup — {{ config.APP_NAME }}{% endblock %}
+
+{% block body %}
+<main class="container py-5" style="max-width: 760px;">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="sf-brand-mark" aria-hidden="true">
+      <i class="bi bi-mortarboard-fill fs-5"></i>
+    </div>
+    <div>
+      <h1 class="h4 fw-bold mb-0">{{ config.APP_NAME }}</h1>
+      <p class="sf-muted small mb-0">{{ config.APP_SUBTITLE }} · Phase 1: Architecture &amp; Database</p>
+    </div>
+  </div>
+
+  <div class="sf-card p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h2 class="h6 fw-semibold mb-0">SQLite Database Status</h2>
+      {% if foreign_keys_enabled %}
+        <span class="badge rounded-pill sf-badge-soft-success px-3 py-2">
+          <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Foreign keys ON
+        </span>
+      {% else %}
+        <span class="badge rounded-pill sf-badge-soft-danger px-3 py-2">
+          <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Foreign keys OFF
+        </span>
+      {% endif %}
+    </div>
+
+    <p class="sf-muted small mb-3">
+      Tables initialized in the configured SQLite database ({{ tables|length }} found):
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% for table in tables %}
+        <span class="badge rounded-pill sf-badge-soft-primary px-3 py-2">{{ table }}</span>
+      {% else %}
+        <span class="sf-muted small">No tables found. Run <code>python3 init_db.py</code>.</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="sf-card p-4">
+    <h2 class="h6 fw-semibold mb-2">Next Steps</h2>
+    <p class="sf-muted small mb-0">
+      Phase 1 establishes the Flask application factory, Blueprints, configuration, normalized
+      schema, and initialization script. Authentication (<code>/register</code>, <code>/login</code>,
+      <code>/logout</code>) will be implemented in Phase 2, followed by the core academic modules
+      in Phase 3 and the real-data dashboard &amp; progress charts in Phase 4.
+    </p>
+  </div>
+</main>
+{% endblock %}

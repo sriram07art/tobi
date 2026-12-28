@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — {{ config.APP_NAME }}{% endblock %}
+
+{% block body %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <div class="w-100" style="max-width: 480px;">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <div class="sf-brand-mark" style="width: 36px; height: 36px;" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
+      </div>
+      <span class="fw-bold">{{ config.APP_NAME }}</span>
+    </div>
+
+    <div class="sf-card p-4 p-sm-5 text-center">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+           style="width: 56px; height: 56px; background-color: var(--sf-primary-container); color: var(--sf-primary);"
+           aria-hidden="true">
+        <i class="bi bi-compass fs-4"></i>
+      </div>
+      <p class="small fw-semibold text-uppercase mb-1" style="color: var(--sf-primary); letter-spacing: 0.04em;">
+        Error 404
+      </p>
+      <h1 class="h4 fw-bold mb-2">Page not found</h1>
+      <p class="sf-muted mb-4">
+        The page you’re looking for doesn’t exist or may have moved.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        {% if g.user %}
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-sf-primary px-4">
+            <i class="bi bi-grid me-1" aria-hidden="true"></i>Go to Dashboard
+          </a>
+        {% else %}
+          <a href="{{ url_for('main.index') }}" class="btn btn-sf-primary px-4">
+            <i class="bi bi-house me-1" aria-hidden="true"></i>Back to Home
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sf-outline px-4">
+            Back to Login
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

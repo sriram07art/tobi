@@ -1,0 +1,321 @@
+{% extends "app_base.html" %}
+{% block title %}Assignments — {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Assignments</h1>
+    <p class="sf-muted small mb-0 tabular-nums">
+      {{ active_count }} active ·
+      <span class="{% if overdue_count > 0 %}text-danger fw-semibold{% endif %}">{{ overdue_count }} overdue</span>
+    </p>
+  </div>
+  {% if subjects %}
+    <button type="button" class="btn btn-sf-primary px-3 d-inline-flex align-items-center gap-2"
+            data-bs-toggle="modal" data-bs-target="#addAssignmentModal">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add assignment
+    </button>
+  {% else %}
+    <a href="{{ url_for('subjects.index') }}" class="btn btn-sf-primary px-3 d-inline-flex align-items-center gap-2">
+      <i class="bi bi-book" aria-hidden="true"></i> Add subject first
+    </a>
+  {% endif %}
+</div>
+
+{% if not subjects %}
+  <div class="sf-card sf-empty">
+    <div class="sf-empty-icon"><i class="bi bi-check2-square"></i></div>
+    <h2 class="h6 fw-semibold mb-1">Create a subject before adding assignments</h2>
+    <p class="sf-muted small mb-3">Assignments belong to one of your courses.</p>
+    <a href="{{ url_for('subjects.index') }}" class="btn btn-sf-primary px-4">Go to Subjects</a>
+  </div>
+{% else %}
+  <!-- Search, filter & sort bar -->
+  <form method="get" action="{{ url_for('assignments.index') }}" class="sf-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-lg-4">
+        <label for="filter-q" class="visually-hidden">Search title or description</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0" style="border-color: var(--sf-input-border);">
+            <i class="bi bi-search sf-muted"></i>
+          </span>
+          <input id="filter-q" name="q" type="search" value="{{ search }}" placeholder="Search title or description" class="form-control sf-input border-start-0">
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="filter-status" class="visually-hidden">Status</label>
+        <select id="filter-status" name="status" class="form-select sf-input">
+          <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All statuses</option>
+          <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+          {% for st in statuses %}
+            <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="filter-subject" class="visually-hidden">Subject</label>
+        <select id="filter-subject" name="subject_id" class="form-select sf-input">
+          <option value="">All subjects</option>
+          {% for s in subjects %}
+            <option value="{{ s.id }}" {% if subject_filter == s.id %}selected{% endif %}>{{ s.code or s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="sort-tasks" class="visually-hidden">Sort by</label>
+        <select id="sort-tasks" name="sort" class="form-select sf-input">
+          <option value="due" {% if sort == 'due' %}selected{% endif %}>Due date</option>
+          <option value="priority" {% if sort == 'priority' %}selected{% endif %}>Priority</option>
+          <option value="title" {% if sort == 'title' %}selected{% endif %}>Title</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sf-outline flex-grow-1">Apply</button>
+        <a href="{{ url_for('assignments.index') }}" class="btn btn-sf-outline">Clear</a>
+      </div>
+    </div>
+  </form>
+
+  {% if assignments %}
+    <!-- Desktop table -->
+    <div class="sf-card overflow-hidden d-none d-md-block">
+      <div class="table-responsive">
+        <table class="table sf-table mb-0">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Subject</th>
+              <th>Due</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in assignments %}
+              <tr>
+                <td>
+                  <div class="fw-semibold {% if a.status == 'Completed' %}text-decoration-line-through sf-muted{% endif %}">{{ a.title }}</div>
+                  {% if a.description %}
+                    <div class="sf-muted small text-truncate" style="max-width: 300px;">{{ a.description }}</div>
+                  {% endif %}
+                </td>
+                <td class="small">
+                  <span class="sf-color-dot me-1" style="width: 8px; height: 8px; background-color: {{ a.subject_color }};"></span>
+                  {{ a.subject_code or a.subject_name }}
+                </td>
+                <td class="small tabular-nums {% if a.is_overdue %}text-danger fw-semibold{% else %}sf-muted{% endif %}">{{ a.due_display }}</td>
+                <td class="small fw-semibold">{{ a.priority }}</td>
+                <td>
+                  {% if a.is_overdue %}
+                    <span class="badge rounded-pill sf-badge-soft-danger"><i class="bi bi-exclamation-circle me-1"></i>Overdue</span>
+                  {% elif a.status == 'Completed' %}
+                    <span class="badge rounded-pill sf-badge-soft-success"><i class="bi bi-check-circle me-1"></i>Completed</span>
+                  {% elif a.status == 'In progress' %}
+                    <span class="badge rounded-pill sf-badge-soft-primary"><i class="bi bi-clock-history me-1"></i>In progress</span>
+                  {% else %}
+                    <span class="badge rounded-pill sf-badge-soft-neutral"><i class="bi bi-circle me-1"></i>Not started</span>
+                  {% endif %}
+                </td>
+                <td class="text-end text-nowrap">
+                  <form method="post" action="{{ url_for('assignments.update_status', assignment_id=a.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="toggle">
+                    <button type="submit" class="btn-sf-icon {% if a.status == 'Completed' %}done{% endif %}"
+                            aria-label="Toggle completed for {{ a.title }}" title="{{ 'Reopen' if a.status == 'Completed' else 'Mark completed' }}">
+                      <i class="bi bi-check2"></i>
+                    </button>
+                  </form>
+                  <button type="button" class="btn-sf-icon" data-bs-toggle="modal" data-bs-target="#editAssignmentModal{{ a.id }}" aria-label="Edit {{ a.title }}">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <form method="post" action="{{ url_for('assignments.delete', assignment_id=a.id) }}" class="d-inline"
+                        data-confirm="Delete this assignment?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-sf-icon danger" style="color: var(--sf-danger);" aria-label="Delete {{ a.title }}">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile stacked cards -->
+    <div class="d-flex flex-column gap-3 d-md-none">
+      {% for a in assignments %}
+        <article class="sf-card p-3">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <div class="fw-semibold {% if a.status == 'Completed' %}text-decoration-line-through sf-muted{% endif %}">{{ a.title }}</div>
+            {% if a.is_overdue %}
+              <span class="badge rounded-pill sf-badge-soft-danger flex-shrink-0"><i class="bi bi-exclamation-circle me-1"></i>Overdue</span>
+            {% elif a.status == 'Completed' %}
+              <span class="badge rounded-pill sf-badge-soft-success flex-shrink-0"><i class="bi bi-check-circle me-1"></i>Done</span>
+            {% elif a.status == 'In progress' %}
+              <span class="badge rounded-pill sf-badge-soft-primary flex-shrink-0">In progress</span>
+            {% else %}
+              <span class="badge rounded-pill sf-badge-soft-neutral flex-shrink-0">Not started</span>
+            {% endif %}
+          </div>
+          <div class="sf-muted small tabular-nums mb-3">
+            {{ a.subject_code or a.subject_name }} · Due {{ a.due_display }} · {{ a.priority }} priority
+          </div>
+          <div class="d-flex gap-2 justify-content-end border-top pt-2">
+            <form method="post" action="{{ url_for('assignments.update_status', assignment_id=a.id) }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="status" value="toggle">
+              <button type="submit" class="btn-sf-icon {% if a.status == 'Completed' %}done{% endif %}" aria-label="Toggle completed">
+                <i class="bi bi-check2"></i>
+              </button>
+            </form>
+            <button type="button" class="btn-sf-icon" data-bs-toggle="modal" data-bs-target="#editAssignmentModal{{ a.id }}" aria-label="Edit assignment">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <form method="post" action="{{ url_for('assignments.delete', assignment_id=a.id) }}" class="m-0"
+                  data-confirm="Delete this assignment?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-sf-icon danger" style="color: var(--sf-danger);" aria-label="Delete assignment">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- Edit modals -->
+    {% for a in assignments %}
+      <div class="modal fade" id="editAssignmentModal{{ a.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <form method="post" action="{{ url_for('assignments.edit', assignment_id=a.id) }}" class="modal-content rounded-4 border-0 shadow">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header border-bottom">
+              <h2 class="h6 fw-bold modal-title">Edit assignment</h2>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body d-flex flex-column gap-3">
+              <div>
+                <label class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
+                <select name="subject_id" class="form-select sf-input" required>
+                  {% for s in subjects %}
+                    <option value="{{ s.id }}" {% if s.id == a.subject_id %}selected{% endif %}>{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
+                <input name="title" type="text" maxlength="120" required value="{{ a.title }}" class="form-control sf-input">
+              </div>
+              <div>
+                <label class="form-label fw-semibold small mb-1">Description</label>
+                <textarea name="description" rows="2" maxlength="2000" class="form-control sf-input">{{ a.description or '' }}</textarea>
+              </div>
+              <div class="row g-3">
+                <div class="col-7">
+                  <label class="form-label fw-semibold small mb-1">Due date <span class="required-star">*</span></label>
+                  <input name="due_date" type="date" required value="{{ a.due_date }}" class="form-control sf-input">
+                </div>
+                <div class="col-5">
+                  <label class="form-label fw-semibold small mb-1">Time</label>
+                  <input name="due_time" type="time" value="{{ a.due_time }}" class="form-control sf-input">
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small mb-1">Priority</label>
+                  <select name="priority" class="form-select sf-input">
+                    {% for p in priorities %}
+                      <option value="{{ p }}" {% if p == a.priority %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small mb-1">Status</label>
+                  <select name="status" class="form-select sf-input">
+                    {% for st in statuses %}
+                      <option value="{{ st }}" {% if st == a.status %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer border-top">
+              <button type="button" class="btn btn-sf-outline" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-sf-primary px-4">Save changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="sf-card sf-empty">
+      <div class="sf-empty-icon"><i class="bi bi-check2-square"></i></div>
+      {% if search or subject_filter or priority_filter or status_filter != 'all' %}
+        <h2 class="h6 fw-semibold mb-1">No matching assignments</h2>
+        <p class="sf-muted small mb-3">Try adjusting your search or clearing the active filters.</p>
+        <a href="{{ url_for('assignments.index') }}" class="btn btn-sf-outline">Clear filters</a>
+      {% else %}
+        <h2 class="h6 fw-semibold mb-1">No assignments yet</h2>
+        <p class="sf-muted small mb-3">Track coursework deadlines, priorities, and completion progress here.</p>
+        <button type="button" class="btn btn-sf-primary px-4" data-bs-toggle="modal" data-bs-target="#addAssignmentModal">Add assignment</button>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- Add Assignment Modal -->
+  <div class="modal fade" id="addAssignmentModal" tabindex="-1" aria-labelledby="addAssignmentLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="task-form" method="post" action="{{ url_for('assignments.create') }}" class="modal-content rounded-4 border-0 shadow">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header border-bottom">
+          <h2 class="h6 fw-bold modal-title" id="addAssignmentLabel">Add assignment</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <div>
+            <label for="task-subject" class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
+            <select id="task-subject" name="subject_id" class="form-select sf-input" required>
+              {% for s in subjects %}
+                <option value="{{ s.id }}">{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="task-title" class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
+            <input id="task-title" name="title" type="text" maxlength="120" required placeholder="e.g. ER Diagram Submission" class="form-control sf-input">
+          </div>
+          <div>
+            <label for="task-desc" class="form-label fw-semibold small mb-1">Description</label>
+            <textarea id="task-desc" name="description" rows="2" maxlength="2000" placeholder="Optional instructions or rubric notes" class="form-control sf-input"></textarea>
+          </div>
+          <div class="row g-3">
+            <div class="col-7">
+              <label for="task-due" class="form-label fw-semibold small mb-1">Due date <span class="required-star">*</span></label>
+              <input id="task-due" name="due_date" type="date" required value="{{ default_due_date }}" class="form-control sf-input">
+            </div>
+            <div class="col-5">
+              <label for="task-due-time" class="form-label fw-semibold small mb-1">Due time</label>
+              <input id="task-due-time" name="due_time" type="time" value="23:59" class="form-control sf-input">
+            </div>
+          </div>
+          <div>
+            <label for="task-priority" class="form-label fw-semibold small mb-1">Priority</label>
+            <select id="task-priority" name="priority" class="form-select sf-input">
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-sf-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sf-primary px-4">Add assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

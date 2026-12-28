@@ -1,0 +1,563 @@
+/* ==========================================================================
+   StudyFlow — Student Study Planner Design System Tokens
+   Translated from the Stitch design system (`student_study_planner_design_system.md`)
+   to work cleanly alongside Bootstrap 5.
+   ========================================================================== */
+
+:root {
+  /* Brand & semantic palette */
+  --sf-primary: #4338CA;
+  --sf-primary-hover: #372ABF;
+  --sf-primary-container: #E3DFFF;
+  --sf-on-primary-container: #1F00A4;
+  --sf-primary-tint: #F2EFFF;
+
+  --sf-secondary: #0F766E;
+  --sf-secondary-container: #9CF2E8;
+  --sf-on-secondary-container: #003733;
+
+  --sf-bg: #F8FAFC;
+  --sf-surface: #FFFFFF;
+  --sf-surface-subtle: #F1F5F9;
+  --sf-text: #0F172A;
+  --sf-text-muted: #475569;
+  --sf-border: #CBD5E1;
+  --sf-input-border: #64748B;
+
+  --sf-success: #166534;
+  --sf-success-bg: #DCFCE7;
+  --sf-warning: #92400E;
+  --sf-warning-bg: #FEF3C7;
+  --sf-danger: #B91C1C;
+  --sf-danger-bg: #FFEDEA;
+  --sf-danger-text: #93000A;
+
+  /* Geometry & elevation */
+  --sf-radius-control: 8px;
+  --sf-radius-card: 12px;
+  --sf-shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+  --sf-shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+  --sf-sidebar-width: 248px;
+}
+
+html,
+body {
+  background-color: var(--sf-bg);
+  color: var(--sf-text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+a.sf-link {
+  color: var(--sf-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a.sf-link:hover {
+  color: var(--sf-primary-hover);
+  text-decoration: underline;
+}
+
+/* Primary & outline StudyFlow buttons */
+.btn-sf-primary {
+  background-color: var(--sf-primary);
+  border-color: var(--sf-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: var(--sf-radius-control);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.btn-sf-primary:hover,
+.btn-sf-primary:focus-visible {
+  background-color: var(--sf-primary-hover);
+  border-color: var(--sf-primary-hover);
+  color: #FFFFFF;
+}
+
+.btn-sf-outline {
+  background-color: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  color: var(--sf-text);
+  font-weight: 600;
+  border-radius: var(--sf-radius-control);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-sf-outline:hover {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text);
+}
+
+.btn-sf-danger {
+  background-color: var(--sf-danger);
+  border-color: var(--sf-danger);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: var(--sf-radius-control);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-sf-danger:hover {
+  background-color: #991B1B;
+  color: #FFFFFF;
+}
+
+.btn-sf-icon {
+  min-height: 36px;
+  min-width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sf-radius-control);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sf-text-muted);
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.btn-sf-icon:hover {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text);
+}
+
+.btn-sf-icon.danger:hover {
+  background-color: var(--sf-danger-bg);
+  color: var(--sf-danger);
+}
+
+.btn-sf-icon.done {
+  background-color: var(--sf-success-bg);
+  color: var(--sf-success);
+}
+
+/* Inputs matching Stitch 44px height & crisp Slate border */
+.sf-input {
+  min-height: 44px;
+  border-radius: var(--sf-radius-control);
+  border-color: var(--sf-input-border);
+  color: var(--sf-text);
+  background-color: var(--sf-surface);
+}
+
+.sf-input:focus {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.18);
+}
+
+.sf-input.is-invalid {
+  border-color: var(--sf-danger);
+}
+
+.sf-password-wrapper {
+  position: relative;
+}
+
+.sf-password-wrapper .sf-input {
+  padding-right: 2.75rem;
+}
+
+.sf-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--sf-text-muted);
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.sf-password-toggle:hover {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text);
+}
+
+.sf-field-error {
+  color: var(--sf-danger);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+/* Crisp 1px bordered StudyFlow card */
+.sf-card {
+  background-color: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-card);
+  box-shadow: var(--sf-shadow-card);
+}
+
+.sf-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--sf-primary);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.sf-brand-mark-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.sf-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Soft semantic badges */
+.sf-badge-soft-success {
+  background-color: var(--sf-success-bg);
+  color: var(--sf-success);
+  font-weight: 600;
+}
+
+.sf-badge-soft-danger {
+  background-color: var(--sf-danger-bg);
+  color: var(--sf-danger-text);
+  font-weight: 600;
+}
+
+.sf-badge-soft-warning {
+  background-color: var(--sf-warning-bg);
+  color: var(--sf-warning);
+  font-weight: 600;
+}
+
+.sf-badge-soft-primary {
+  background-color: var(--sf-primary-container);
+  color: var(--sf-on-primary-container);
+  font-weight: 600;
+}
+
+.sf-badge-soft-neutral {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text-muted);
+  font-weight: 600;
+}
+
+/* Alerts */
+.sf-alert-success {
+  background-color: var(--sf-success-bg);
+  border: 1px solid #BBF7D0;
+  color: var(--sf-success);
+  border-radius: var(--sf-radius-control);
+}
+
+.sf-alert-danger {
+  background-color: var(--sf-danger-bg);
+  border: 1px solid #FECACA;
+  color: var(--sf-danger-text);
+  border-radius: var(--sf-radius-control);
+}
+
+.sf-alert-warning {
+  background-color: var(--sf-warning-bg);
+  border: 1px solid #FDE68A;
+  color: var(--sf-warning);
+  border-radius: var(--sf-radius-control);
+}
+
+.sf-alert-info {
+  background-color: var(--sf-primary-tint);
+  border: 1px solid var(--sf-primary-container);
+  color: var(--sf-on-primary-container);
+  border-radius: var(--sf-radius-control);
+}
+
+/* Segmented toggle group (Day / Week, Upcoming / Past) */
+.sf-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-control);
+  background-color: var(--sf-surface);
+}
+
+.sf-segmented a,
+.sf-segmented button {
+  padding: 0.375rem 0.875rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--sf-text-muted);
+  border: 0;
+  background: transparent;
+}
+
+.sf-segmented a.active,
+.sf-segmented button.active {
+  background-color: var(--sf-primary);
+  color: #FFFFFF;
+}
+
+/* Table styling matching Stitch Assignments / Exams */
+.sf-table thead th {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--sf-border);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.sf-table tbody td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--sf-surface-subtle);
+  vertical-align: middle;
+}
+
+.sf-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Study Planner weekly columns */
+.sf-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.sf-day-col {
+  background-color: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-card);
+  padding: 0.75rem;
+  min-height: 240px;
+}
+
+.sf-day-col.is-today {
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 1px var(--sf-primary);
+}
+
+.sf-session-chip {
+  background-color: var(--sf-surface-subtle);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-control);
+  padding: 0.625rem;
+  transition: border-color 120ms ease-out;
+}
+
+.sf-session-chip.is-completed {
+  background-color: #F0FDF4;
+  border-color: #BBF7D0;
+}
+
+.sf-checkbox-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--sf-input-border);
+  background-color: var(--sf-surface);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.sf-checkbox-btn.checked {
+  background-color: var(--sf-primary);
+  border-color: var(--sf-primary);
+}
+
+/* Empty states */
+.sf-empty {
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+}
+
+.sf-empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background-color: var(--sf-primary-tint);
+  color: var(--sf-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  font-size: 1.35rem;
+}
+
+/* Authenticated app shell */
+.sf-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-sidebar {
+  background-color: var(--sf-surface);
+  border-right: 1px solid var(--sf-border);
+  width: var(--sf-sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--sf-radius-control);
+  color: var(--sf-text-muted);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.sf-nav-link:hover {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text);
+}
+
+.sf-nav-link.active {
+  background-color: var(--sf-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.sf-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background-color: var(--sf-primary-container);
+  color: var(--sf-on-primary-container);
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sf-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 1rem 5.5rem;
+}
+
+/* Mobile bottom navigation matching Stitch design system */
+.sf-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  background-color: var(--sf-surface);
+  border-top: 1px solid var(--sf-border);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0.375rem 0.25rem;
+}
+
+.sf-bottom-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0.375rem 0.25rem;
+  border-radius: var(--sf-radius-control);
+  color: var(--sf-text-muted);
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+}
+
+.sf-bottom-link i {
+  font-size: 1.15rem;
+}
+
+.sf-bottom-link.active {
+  background-color: var(--sf-primary-container);
+  color: var(--sf-primary);
+}
+
+@media (min-width: 992px) {
+  .sf-shell {
+    flex-direction: row;
+  }
+
+  .sf-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .sf-main {
+    padding: 2rem;
+  }
+}
+
+/* Color swatch radio options for Subjects */
+.sf-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  display: inline-block;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+input[type="radio"]:checked + .sf-swatch {
+  border-color: var(--sf-text);
+  box-shadow: 0 0 0 2px #FFFFFF inset;
+  transform: scale(1.08);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sf-primary);
+  outline-offset: 2px;
+}
+
+.sf-muted {
+  color: var(--sf-text-muted);
+}
+
+.required-star {
+  color: var(--sf-danger);
+}

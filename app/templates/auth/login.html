@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Log in — {{ config.APP_NAME }}{% endblock %}
+
+{% block body %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3 py-5">
+  <div class="w-100" style="max-width: 420px;">
+    <div class="text-center mb-4">
+      <a href="{{ url_for('main.index') }}" class="d-inline-flex text-decoration-none mb-3" aria-label="{{ config.APP_NAME }} home">
+        <span class="sf-brand-mark sf-brand-mark-lg">
+          <i class="bi bi-mortarboard-fill fs-4" aria-hidden="true"></i>
+        </span>
+      </a>
+      <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.02em;">Welcome back</h1>
+      <p class="sf-muted small mb-0">Log in to view today’s study sessions and upcoming deadlines.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="d-flex flex-column gap-2 mb-3">
+          {% for category, message in messages %}
+            <div class="p-3 small {% if category == 'success' %}sf-alert-success{% elif category in ('error', 'danger') %}sf-alert-danger{% else %}sf-alert-info{% endif %}" role="alert">
+              <i class="bi {% if category == 'success' %}bi-check-circle{% elif category in ('error', 'danger') %}bi-exclamation-circle{% else %}bi-info-circle{% endif %} me-2" aria-hidden="true"></i>{{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="sf-card p-4">
+      {% if errors.general %}
+        <div class="sf-alert-danger p-3 small mb-3" role="alert">
+          <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>{{ errors.general }}
+        </div>
+      {% endif %}
+
+      <form id="login-form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="login-email" class="form-label fw-semibold small mb-1">
+            Email <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            value="{{ form_data.email }}"
+            placeholder="you@university.edu"
+            class="form-control sf-input {% if errors.email %}is-invalid{% endif %}"
+            required
+          >
+          {% if errors.email %}
+            <div class="sf-field-error" role="alert">{{ errors.email }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="login-password" class="form-label fw-semibold small mb-1">
+            Password <span class="required-star" aria-hidden="true">*</span>
+          </label>
+          <div class="sf-password-wrapper">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              maxlength="64"
+              placeholder="Enter your password"
+              class="form-control sf-input {% if errors.password %}is-invalid{% endif %}"
+              required
+            >
+            <button
+              type="button"
+              class="sf-password-toggle"
+              data-toggle-password="login-password"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          {% if errors.password %}
+            <div class="sf-field-error" role="alert">{{ errors.password }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-sf-primary w-100">Log in</button>
+      </form>
+    </div>
+
+    <p class="text-center sf-muted small mt-3 mb-0">
+      New to {{ config.APP_NAME }}?
+      <a href="{{ url_for('auth.register') }}" class="sf-link">Create an account</a>
+    </p>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "app_base.html" %}
+{% block title %}Profile &amp; Settings — {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Profile &amp; Settings</h1>
+    <p class="sf-muted small mb-0">Manage your account details and password</p>
+  </div>
+  <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sf-outline px-3 text-danger">
+      <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
+    </button>
+  </form>
+</div>
+
+<div class="row g-4">
+  <!-- Account details card -->
+  <div class="col-12 col-lg-6">
+    <section class="sf-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Account details</h2>
+      <form id="details-form" method="post" action="{{ url_for('profile.update_details') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="profile-name" class="form-label fw-semibold small mb-1">
+            Name <span class="required-star">*</span>
+          </label>
+          <input id="profile-name" name="full_name" type="text" maxlength="50" required
+                 value="{{ details_data.full_name }}"
+                 class="form-control sf-input {% if details_errors.full_name %}is-invalid{% endif %}">
+          {% if details_errors.full_name %}
+            <div class="sf-field-error" role="alert">{{ details_errors.full_name }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="profile-label" class="form-label fw-semibold small mb-1">
+            Year &amp; branch <span class="sf-muted fw-normal">(optional)</span>
+          </label>
+          <input id="profile-label" name="academic_label" type="text" maxlength="60"
+                 value="{{ details_data.academic_label }}"
+                 placeholder="e.g. Second Year · CS"
+                 class="form-control sf-input {% if details_errors.academic_label %}is-invalid{% endif %}">
+          {% if details_errors.academic_label %}
+            <div class="sf-field-error" role="alert">{{ details_errors.academic_label }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="profile-email" class="form-label fw-semibold small mb-1">
+            Email <span class="required-star">*</span>
+          </label>
+          <input id="profile-email" name="email" type="email" maxlength="254" required
+                 value="{{ details_data.email }}"
+                 class="form-control sf-input {% if details_errors.email %}is-invalid{% endif %}">
+          <div class="sf-muted small mt-1">Changing your email requires your current password.</div>
+          {% if details_errors.email %}
+            <div class="sf-field-error" role="alert">{{ details_errors.email }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="profile-current-password" class="form-label fw-semibold small mb-1">
+            Current password <span class="sf-muted fw-normal">(only when changing email)</span>
+          </label>
+          <input id="profile-current-password" name="current_password" type="password" autocomplete="current-password"
+                 class="form-control sf-input {% if details_errors.current_password %}is-invalid{% endif %}">
+          {% if details_errors.current_password %}
+            <div class="sf-field-error" role="alert">{{ details_errors.current_password }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-sf-primary px-4">Save changes</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Change password card -->
+  <div class="col-12 col-lg-6">
+    <section class="sf-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Change password</h2>
+      <form id="password-form" method="post" action="{{ url_for('profile.update_password') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="current-password" class="form-label fw-semibold small mb-1">
+            Current password <span class="required-star">*</span>
+          </label>
+          <div class="sf-password-wrapper">
+            <input id="current-password" name="current_password" type="password" autocomplete="current-password"
+                   class="form-control sf-input {% if password_errors.current_password %}is-invalid{% endif %}" required>
+            <button type="button" class="sf-password-toggle" data-toggle-password="current-password" aria-label="Show password" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          {% if password_errors.current_password %}
+            <div class="sf-field-error" role="alert">{{ password_errors.current_password }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="new-password" class="form-label fw-semibold small mb-1">
+            New password <span class="required-star">*</span>
+          </label>
+          <div class="sf-password-wrapper">
+            <input id="new-password" name="new_password" type="password" autocomplete="new-password" maxlength="64"
+                   class="form-control sf-input {% if password_errors.new_password %}is-invalid{% endif %}" required>
+            <button type="button" class="sf-password-toggle" data-toggle-password="new-password" aria-label="Show password" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="sf-muted small mt-1">Use 8 to 64 characters with a letter and a number.</div>
+          {% if password_errors.new_password %}
+            <div class="sf-field-error" role="alert">{{ password_errors.new_password }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="confirm-password" class="form-label fw-semibold small mb-1">
+            Confirm password <span class="required-star">*</span>
+          </label>
+          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" maxlength="64"
+                 class="form-control sf-input {% if password_errors.confirm_password %}is-invalid{% endif %}" required>
+          {% if password_errors.confirm_password %}
+            <div class="sf-field-error" role="alert">{{ password_errors.confirm_password }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-sf-outline px-4">Change password</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
