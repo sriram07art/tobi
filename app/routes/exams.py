@@ -99,15 +99,19 @@ def index():
     for r in rows:
         item = dict(r)
         dt = parse_local_datetime(r["exam_at"])
-        days_left = (dt.date() - now.date()).days if dt else 0
-        if days_left < 0:
-            countdown = "Past"
-        elif days_left == 0:
-            countdown = "Today"
-        elif days_left == 1:
-            countdown = "1 day left"
+        if dt is None:
+            days_left = None
+            countdown = "Date TBD"
         else:
-            countdown = f"{days_left} days left"
+            days_left = (dt.date() - now.date()).days
+            if days_left < 0:
+                countdown = "Past"
+            elif days_left == 0:
+                countdown = "Today"
+            elif days_left == 1:
+                countdown = "1 day left"
+            else:
+                countdown = f"{days_left} days left"
 
         item["days_left"] = days_left
         item["countdown"] = countdown
@@ -141,6 +145,14 @@ def index():
     )
 
 
+def _exams_return_url(form) -> str:
+    """Return a safe /exams URL preserving only validated `upcoming` or `past` scope."""
+    scope = (form.get("return_scope") or "").strip().lower()
+    if scope in ("upcoming", "past"):
+        return url_for("exams.index", scope=scope)
+    return url_for("exams.index")
+
+
 @exams_bp.route("", methods=["POST"])
 @login_required
 def create():
@@ -149,7 +161,7 @@ def create():
     if errors:
         for msg in errors.values():
             flash(msg, "danger")
-        return redirect(url_for("exams.index"))
+        return redirect(_exams_return_url(request.form))
 
     db = get_db()
     db.execute(
@@ -166,7 +178,7 @@ def create():
     )
     db.commit()
     flash(f'Exam "{cleaned["title"]}" added.', "success")
-    return redirect(url_for("exams.index"))
+    return redirect(_exams_return_url(request.form))
 
 
 @exams_bp.route("/<int:exam_id>/edit", methods=["POST"])
@@ -178,7 +190,7 @@ def edit(exam_id: int):
     if errors:
         for msg in errors.values():
             flash(msg, "danger")
-        return redirect(url_for("exams.index"))
+        return redirect(_exams_return_url(request.form))
 
     db = get_db()
     db.execute(
@@ -196,7 +208,7 @@ def edit(exam_id: int):
     )
     db.commit()
     flash(f'Exam "{cleaned["title"]}" updated.', "success")
-    return redirect(url_for("exams.index"))
+    return redirect(_exams_return_url(request.form))
 
 
 @exams_bp.route("/<int:exam_id>/delete", methods=["POST"])
@@ -211,4 +223,4 @@ def delete(exam_id: int):
     )
     db.commit()
     flash(f'Exam "{existing["title"]}" deleted.', "success")
-    return redirect(url_for("exams.index"))
+    return redirect(_exams_return_url(request.form))

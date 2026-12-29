@@ -52,7 +52,11 @@ class BaseConfig:
         else BASE_DIR / _raw_db_path
     )
 
-    # Application time zone assumption: one local server time zone (SRS 2.6 [A]).
+    # Timezone policy:
+    # - Audit timestamps (`created_at`, `completed_at`) are stored in UTC ISO 8601 (`...Z`).
+    # - Schedule/calendar fields (`start_at`, `end_at`, `due_at`, `exam_at`, `task_date`,
+    #   `completed_date`) and UI display use APP_TIMEZONE (default: Asia/Kolkata / IST).
+    APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "Asia/Kolkata").strip() or "Asia/Kolkata"
     DEBUG = False
     TESTING = False
 

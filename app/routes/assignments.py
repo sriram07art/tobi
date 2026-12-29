@@ -7,6 +7,7 @@ from app.db import get_db
 from app.validators import (
     ASSIGNMENT_PRIORITIES,
     ASSIGNMENT_STATUSES,
+    escape_like,
     format_date_part,
     format_human_datetime,
     format_time_part,
@@ -83,8 +84,8 @@ def index():
     params: list = [user_id]
 
     if search:
-        where_clauses.append("(a.title LIKE ? OR COALESCE(a.description, '') LIKE ?)")
-        like = f"%{search}%"
+        where_clauses.append("(a.title LIKE ? ESCAPE '\\' OR COALESCE(a.description, '') LIKE ? ESCAPE '\\')")
+        like = f"%{escape_like(search)}%"
         params.extend([like, like])
 
     if subject_filter:
@@ -173,6 +174,27 @@ def index():
     )
 
 
+def _assignments_return_url(form) -> str:
+    """Return a safe /assignments URL preserving validated active filters and sort."""
+    params: dict[str, str | int] = {}
+    q = (form.get("return_q") or "").strip()[:120]
+    if q:
+        params["q"] = q
+    subject_id = parse_positive_int(form.get("return_subject_id"))
+    if subject_id is not None:
+        params["subject_id"] = subject_id
+    priority = (form.get("return_priority") or "").strip()
+    if priority in ASSIGNMENT_PRIORITIES:
+        params["priority"] = priority
+    status = (form.get("return_status") or "").strip()
+    if status == "overdue" or status in ASSIGNMENT_STATUSES:
+        params["status"] = status
+    sort = (form.get("return_sort") or "").strip()
+    if sort in ("priority", "title"):
+        params["sort"] = sort
+    return url_for("assignments.index", **params)
+
+
 @assignments_bp.route("", methods=["POST"])
 @login_required
 def create():
@@ -181,7 +203,7 @@ def create():
     if errors:
         for msg in errors.values():
             flash(msg, "danger")
-        return redirect(url_for("assignments.index"))
+        return redirect(_assignments_return_url(request.form))
 
     db = get_db()
     db.execute(
@@ -198,7 +220,7 @@ def create():
     )
     db.commit()
     flash(f'Assignment "{cleaned["title"]}" added.', "success")
-    return redirect(url_for("assignments.index"))
+    return redirect(_assignments_return_url(request.form))
 
 
 @assignments_bp.route("/<int:assignment_id>/edit", methods=["POST"])
@@ -210,7 +232,7 @@ def edit(assignment_id: int):
     if errors:
         for msg in errors.values():
             flash(msg, "danger")
-        return redirect(url_for("assignments.index"))
+        return redirect(_assignments_return_url(request.form))
 
     completed_at = existing["completed_at"]
     if cleaned["status"] == "Completed" and not completed_at:
@@ -240,7 +262,7 @@ def edit(assignment_id: int):
     )
     db.commit()
     flash(f'Assignment "{cleaned["title"]}" updated.', "success")
-    return redirect(url_for("assignments.index"))
+    return redirect(_assignments_return_url(request.form))
 
 
 @assignments_bp.route("/<int:assignment_id>/status", methods=["POST"])
@@ -255,7 +277,7 @@ def update_status(assignment_id: int):
         new_status = requested
     else:
         flash("Invalid assignment status.", "danger")
-        return redirect(url_for("assignments.index"))
+        return redirect(_assignments_return_url(request.form))
 
     completed_at = utc_now_iso() if new_status == "Completed" else None
     db = get_db()
@@ -265,7 +287,7 @@ def update_status(assignment_id: int):
     )
     db.commit()
     flash(f'Assignment marked as "{new_status}".', "success")
-    return redirect(url_for("assignments.index"))
+    return redirect(_assignments_return_url(request.form))
 
 
 @assignments_bp.route("/<int:assignment_id>/delete", methods=["POST"])
@@ -280,4 +302,4 @@ def delete(assignment_id: int):
     )
     db.commit()
     flash(f'Assignment "{existing["title"]}" deleted.', "success")
-    return redirect(url_for("assignments.index"))
+    return redirect(_assignments_return_url(request.form))

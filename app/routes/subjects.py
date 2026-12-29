@@ -10,7 +10,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, url_f
 
 from app.auth_utils import get_owned_record, login_required
 from app.db import get_db
-from app.validators import HEX_COLOR_RE, SUBJECT_COLORS, parse_weekly_target
+from app.validators import HEX_COLOR_RE, SUBJECT_COLORS, escape_like, parse_weekly_target
 
 subjects_bp = Blueprint("subjects", __name__, url_prefix="/subjects")
 
@@ -66,8 +66,8 @@ def index():
     params: list = [user_id, user_id, user_id, user_id, user_id]
     where_sql = "WHERE s.user_id = ?"
     if search:
-        where_sql += " AND (s.name LIKE ? OR COALESCE(s.code, '') LIKE ?)"
-        like = f"%{search}%"
+        where_sql += " AND (s.name LIKE ? ESCAPE '\\' OR COALESCE(s.code, '') LIKE ? ESCAPE '\\')"
+        like = f"%{escape_like(search)}%"
         params.extend([like, like])
 
     subjects = db.execute(

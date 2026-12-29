@@ -158,6 +158,22 @@ def _register_error_handlers(app: Flask) -> None:
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(error):
+        from flask import flash, redirect, request, session, url_for
+
+        # If a student double-clicks Logout or submits a stale tab after session
+        # expiration / first logout, redirect cleanly to Login instead of showing
+        # a raw 400 error page. Logged-in users submitting a bad/missing CSRF
+        # token on /logout (or any other route) are STILL strictly rejected.
+        if (
+            request.endpoint == "auth.logout"
+            and request.method == "POST"
+            and session.get("user_id") is None
+            and getattr(g, "user", None) is None
+        ):
+            app.logger.info("Stale logout submission ignored (already logged out).")
+            flash("You have already been logged out.", "info")
+            return redirect(url_for("auth.login"))
+
         app.logger.warning("CSRF validation rejected a request.")
         return (
             render_template(

@@ -2,6 +2,14 @@
 {% from "_icons.html" import icon %}
 {% block title %}Assignments — {{ config.APP_NAME }}{% endblock %}
 
+{% macro return_filter_fields() %}
+  {% if search %}<input type="hidden" name="return_q" value="{{ search }}">{% endif %}
+  {% if subject_filter %}<input type="hidden" name="return_subject_id" value="{{ subject_filter }}">{% endif %}
+  {% if priority_filter %}<input type="hidden" name="return_priority" value="{{ priority_filter }}">{% endif %}
+  {% if status_filter and status_filter != 'all' %}<input type="hidden" name="return_status" value="{{ status_filter }}">{% endif %}
+  {% if sort and sort != 'due' %}<input type="hidden" name="return_sort" value="{{ sort }}">{% endif %}
+{% endmacro %}
+
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
   <div>
@@ -132,6 +140,7 @@
                 <td class="text-end text-nowrap">
                   <form method="post" action="{{ url_for('assignments.update_status', assignment_id=a.id) }}" class="d-inline">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {{ return_filter_fields() }}
                     <input type="hidden" name="status" value="toggle">
                     <button type="submit" class="btn-sf-icon {% if a.status == 'Completed' %}done{% endif %}"
                             aria-label="Toggle completed for {{ a.title }}" title="{{ 'Reopen' if a.status == 'Completed' else 'Mark completed' }}">
@@ -144,6 +153,7 @@
                   <form method="post" action="{{ url_for('assignments.delete', assignment_id=a.id) }}" class="d-inline"
                         data-confirm="Delete this assignment?">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {{ return_filter_fields() }}
                     <button type="submit" class="btn-sf-icon danger" aria-label="Delete {{ a.title }}">
                       {{ icon('trash', 15) }}
                     </button>
@@ -180,6 +190,7 @@
           <div class="d-flex gap-2 justify-content-end border-top pt-2">
             <form method="post" action="{{ url_for('assignments.update_status', assignment_id=a.id) }}" class="m-0">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {{ return_filter_fields() }}
               <input type="hidden" name="status" value="toggle">
               <button type="submit" class="btn-sf-icon {% if a.status == 'Completed' %}done{% endif %}" aria-label="Toggle completed">
                 {{ icon('check', 16) }}
@@ -191,6 +202,7 @@
             <form method="post" action="{{ url_for('assignments.delete', assignment_id=a.id) }}" class="m-0"
                   data-confirm="Delete this assignment?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {{ return_filter_fields() }}
               <button type="submit" class="btn-sf-icon danger" aria-label="Delete assignment">
                 {{ icon('trash', 15) }}
               </button>
@@ -206,6 +218,7 @@
         <div class="modal-dialog modal-dialog-centered">
           <form method="post" action="{{ url_for('assignments.edit', assignment_id=a.id) }}" class="modal-content">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ return_filter_fields() }}
             <div class="modal-header">
               <h2 class="h6 fw-bold modal-title">Edit assignment</h2>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -284,6 +297,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <form id="task-form" method="post" action="{{ url_for('assignments.create') }}" class="modal-content">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ return_filter_fields() }}
         <div class="modal-header">
           <h2 class="h6 fw-bold modal-title" id="addAssignmentLabel">Add assignment</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

@@ -51,17 +51,46 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Clear local Focus Mode drafts on logout so shared browsers never leak notes across accounts.
-  document.querySelectorAll('form[action$="/logout"]').forEach((form) => {
-    form.addEventListener("submit", () => {
-      try {
-        Object.keys(localStorage).forEach((key) => {
-          if (key.startsWith("studyflow_focus_state_")) {
-            localStorage.removeItem(key);
-          }
-        });
-      } catch (_err) {
-        // Ignore storage restrictions.
+  // Reusable duplicate-submit prevention for POST forms (e.g. double-clicking Logout or Delete).
+  const resetSubmittingForms = () => {
+    document.querySelectorAll('form[data-sf-submitting="1"]').forEach((form) => {
+      delete form.dataset.sfSubmitting;
+      form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+        btn.disabled = false;
+      });
+    });
+  };
+  window.addEventListener("pageshow", resetSubmittingForms);
+
+  document.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      if (event.defaultPrevented) return;
+      if (form.dataset.sfSubmitting === "1") {
+        event.preventDefault();
+        return;
+      }
+
+      // Clear local Focus Mode drafts on logout so shared browsers never leak notes across accounts.
+      const action = form.getAttribute("action") || "";
+      if (action.endsWith("/logout")) {
+        try {
+          Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith("studyflow_focus_state_")) {
+              localStorage.removeItem(key);
+            }
+          });
+        } catch (_err) {
+          // Ignore storage restrictions.
+        }
+      }
+
+      form.dataset.sfSubmitting = "1";
+      const submitBtn =
+        event.submitter && form.contains(event.submitter)
+          ? event.submitter
+          : form.querySelector('button[type="submit"], input[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
       }
     });
   });

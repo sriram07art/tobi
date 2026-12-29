@@ -3,10 +3,39 @@
 All forms validate on the server regardless of browser attributes (NFR-05).
 """
 
+import os
 import re
 from datetime import date, datetime, time, timezone
+from zoneinfo import ZoneInfo
 
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+# Default application timezone (IST).
+# Storage policy:
+# - Audit timestamps (`created_at`, `completed_at`) are stored in UTC (`...Z`).
+# - Schedule/calendar fields (`start_at`, `end_at`, `due_at`, `exam_at`,
+#   `task_date`, `completed_date`) and UI "today/upcoming/past" comparisons use
+#   `APP_TIMEZONE` (default `Asia/Kolkata`, UTC+05:30).
+DEFAULT_TIMEZONE = "Asia/Kolkata"
+
+
+def get_app_tz() -> ZoneInfo:
+    """Return the configured application timezone (defaults to Asia/Kolkata)."""
+    tz_name = os.environ.get("APP_TIMEZONE", DEFAULT_TIMEZONE).strip() or DEFAULT_TIMEZONE
+    try:
+        return ZoneInfo(tz_name)
+    except Exception:
+        return ZoneInfo(DEFAULT_TIMEZONE)
+
+
+def escape_like(term: str, escape_char: str = "\\") -> str:
+    """Escape SQL LIKE wildcard characters so searches match literal input."""
+    return (
+        term.replace(escape_char, escape_char + escape_char)
+        .replace("%", escape_char + "%")
+        .replace("_", escape_char + "_")
+    )
+
 
 # Accessible default palette for subject dots/charts (matches StudyFlow design system).
 SUBJECT_COLORS = [
@@ -31,12 +60,12 @@ def utc_now_iso() -> str:
 
 
 def local_now() -> datetime:
-    """Return current local server datetime (single time zone assumption [A])."""
-    return datetime.now()
+    """Return current timezone-aware datetime in APP_TIMEZONE (default IST)."""
+    return datetime.now(get_app_tz())
 
 
 def local_now_iso() -> str:
-    """Return current local datetime formatted as `YYYY-MM-DDTHH:MM`."""
+    """Return current application-local datetime formatted as `YYYY-MM-DDTHH:MM`."""
     return local_now().strftime("%Y-%m-%dT%H:%M")
 
 

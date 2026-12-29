@@ -91,13 +91,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Mutable timer state
   let mode = "focus";
-  let status = "idle"; // idle | running | paused | completed
+  let status = "idle"; // idle | running | paused | pending_save | completed
   let totalSeconds = MODES.focus.minutes * 60;
   let remainingSeconds = totalSeconds;
   let endTimestamp = null;
   let startedAtIso = null;
   let intervalId = null;
   let suggestedNextMode = "short_break";
+  let pendingPayload = null;
+  let isSaving = false;
+  let notifActionMode = "next"; // "next" | "retry"
   let soundEnabled = localStorage.getItem(SOUND_KEY) !== "off";
 
   function formatMMSS(sec) {
@@ -156,6 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.removeItem(STORAGE_KEY);
       return;
     }
+    // Keep strictly non-sensitive timer metadata in localStorage.
     const payload = {
       mode,
       status,
@@ -165,6 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
       startedAtIso,
       subjectId: subjectSelect ? subjectSelect.value : "",
       notes: notesInput ? notesInput.value : "",
+      pendingPayload: status === "pending_save" ? pendingPayload : null,
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -201,6 +206,9 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (status === "paused") {
         badgeText = "Paused";
         badgeCls = "sf-badge-soft-warning";
+      } else if (status === "pending_save") {
+        badgeText = "Unsaved";
+        badgeCls = "sf-badge-soft-warning";
       } else if (status === "completed") {
         badgeText = "Completed";
         badgeCls = "sf-badge-soft-success";
@@ -225,16 +233,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function showNotification(title, detail, nextModeKey, isError = false) {
+  function showNotification(title, detail, nextModeKey, isError = false, actionLabel = "") {
     if (!notifBox) return;
     notifBox.classList.toggle("is-error", isError);
     notifTitle.textContent = title;
     notifDetail.textContent = detail;
-    if (nextModeKey && MODES[nextModeKey]) {
+    if (actionLabel === "Retry save") {
+      notifActionMode = "retry";
+      notifNextBtn.textContent = actionLabel;
+      notifNextBtn.classList.remove("d-none");
+    } else if (nextModeKey && MODES[nextModeKey]) {
+      notifActionMode = "next";
       suggestedNextMode = nextModeKey;
       notifNextBtn.textContent = MODES[mode].nextLabel;
       notifNextBtn.classList.remove("d-none");
     } else {
+      notifActionMode = "next";
       notifNextBtn.classList.add("d-none");
     }
     notifBox.classList.remove("d-none");
@@ -258,6 +272,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function appendHistoryRow(session) {
     if (!isViewingToday || !historyList || !session) return;
+    // Prevent duplicate row rendering if a retry returns an already-saved session.
+    if (historyList.querySelector(`[data-session-id="${String(session.id)}"]`)) return;
 
     const article = document.createElement("article");
     article.className = "sf-focus-history-item";
@@ -374,17 +390,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function saveCompletedSession() {
+  function buildCompletionPayload() {
+    if (pendingPayload) return pendingPayload;
     const durationMinutes = MODES[mode].minutes;
-    const payload = {
+    return {
       mode,
       duration_minutes: durationMinutes,
       subject_id: subjectSelect && subjectSelect.value ? subjectSelect.value : null,
       notes: notesInput ? notesInput.value.trim() : "",
       completed_date: todayIso,
-      started_at: startedAtIso,
+      started_at: startedAtIso || new Date().toISOString(),
     };
+  }
 
+  async function saveCompletedSession() {
+    if (isSaving) return;
+    const payload = buildCompletionPayload();
+    pendingPayload = payload;
+    status = "pending_save";
+    persistState();
+    renderUI();
+
+    isSaving = true;
     try {
       const response = await fetch(completeUrl, {
         method: "POST",
@@ -395,42 +422,76 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         body: JSON.stringify(payload),
       });
-      const data = await response.json();
+
+      let data = {};
+      try {
+        data = await response.json();
+      } catch (_jsonErr) {
+        data = {};
+      }
+
       if (!response.ok) {
-        showNotification(
-          "Could not save session",
-          data.error || "Please try again.",
-          null,
-          true
-        );
+        // Never discard pending_save from localStorage when persistence failed.
+        let title = "Could not save session";
+        let detail = data.error || "Please click Retry save to try again.";
+        if (response.status === 401) {
+          title = "Session expired — not saved yet";
+          detail = "Please log in again and return here to retry saving this session.";
+        } else if (response.status === 403) {
+          title = "Save blocked (403)";
+          detail = data.error || "Permission or session check failed. Refresh and retry saving.";
+        } else if (response.status === 400) {
+          title = "Could not save session (400)";
+          detail = data.error || "Your form token may have expired. Refresh this page to retry saving.";
+        } else if (response.status >= 500) {
+          title = "Server error — session kept safely";
+          detail = "Your completed session is stored locally. Please retry saving shortly.";
+        }
+        showNotification(title, detail, null, true, "Retry save");
         return;
       }
+
+      // Confirmed HTTP 200 (idempotent duplicate) or 201 (saved): safe to clear localStorage now.
+      pendingPayload = null;
+      status = "completed";
+      persistState();
+      renderUI();
+
       updateStatsDOM(data.today_stats);
       appendHistoryRow(data.session);
+      const savedMode = MODES[payload.mode] ? payload.mode : mode;
       showNotification(
-        `${MODES[mode].shortLabel} complete!`,
+        `${MODES[savedMode].shortLabel} complete!`,
         data.message || "Saved to your focus history.",
-        MODES[mode].nextMode
+        MODES[savedMode].nextMode
       );
       sendBrowserNotification(
-        `StudyFlow — ${MODES[mode].shortLabel} complete!`,
+        `StudyFlow — ${MODES[savedMode].shortLabel} complete!`,
         data.message || "Your session has been saved."
       );
     } catch (_err) {
+      // Network/offline failure: keep pending_save in localStorage for retry.
       showNotification(
         "Session finished (offline)",
-        "Unable to reach the server to save this session.",
+        "Saved locally in this browser. Click Retry save once you reconnect.",
         null,
-        true
+        true,
+        "Retry save"
       );
+    } finally {
+      isSaving = false;
     }
   }
 
   function finishTimer() {
     clearTick();
     remainingSeconds = 0;
-    status = "completed";
     endTimestamp = null;
+    if (!startedAtIso) {
+      startedAtIso = new Date().toISOString();
+    }
+    pendingPayload = buildCompletionPayload();
+    status = "pending_save";
     persistState();
     renderUI();
     playChime();
@@ -453,11 +514,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 250);
   }
 
+  function confirmDiscardUnsaved() {
+    if (status === "pending_save" && pendingPayload) {
+      return window.confirm("You have an unsaved completed session. Discard it?");
+    }
+    return true;
+  }
+
   function switchMode(newMode) {
     if (!MODES[newMode]) return;
     if (status === "running") {
       const ok = window.confirm("A timer is running. Switch mode and reset it?");
       if (!ok) return;
+    } else if (!confirmDiscardUnsaved()) {
+      return;
     }
     clearTick();
     mode = newMode;
@@ -466,14 +536,20 @@ document.addEventListener("DOMContentLoaded", () => {
     remainingSeconds = totalSeconds;
     endTimestamp = null;
     startedAtIso = null;
+    pendingPayload = null;
     persistState();
     renderUI();
   }
 
   function startTimer() {
-    if (status === "completed" || remainingSeconds <= 0) {
+    if (status === "pending_save" && !confirmDiscardUnsaved()) {
+      return;
+    }
+    if (status === "completed" || status === "pending_save" || remainingSeconds <= 0) {
       remainingSeconds = MODES[mode].minutes * 60;
       totalSeconds = remainingSeconds;
+      startedAtIso = null;
+      pendingPayload = null;
     }
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission().catch(() => {});
@@ -500,12 +576,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function resetTimer() {
+    if (!confirmDiscardUnsaved()) return;
     clearTick();
     status = "idle";
     totalSeconds = MODES[mode].minutes * 60;
     remainingSeconds = totalSeconds;
     endTimestamp = null;
     startedAtIso = null;
+    pendingPayload = null;
     if (notifBox) notifBox.classList.add("d-none");
     persistState();
     renderUI();
@@ -537,17 +615,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (notifNextBtn) {
     notifNextBtn.addEventListener("click", () => {
+      if (notifActionMode === "retry") {
+        saveCompletedSession();
+        return;
+      }
       notifBox.classList.add("d-none");
       mode = suggestedNextMode;
       status = "idle";
       totalSeconds = MODES[mode].minutes * 60;
       remainingSeconds = totalSeconds;
       startedAtIso = null;
+      pendingPayload = null;
       startTimer();
     });
   }
 
-  // Restore active/paused timer state after refresh
+  // Auto-retry an unsaved completed session when connectivity returns.
+  window.addEventListener("online", () => {
+    if (status === "pending_save" && pendingPayload && !isSaving) {
+      saveCompletedSession();
+    }
+  });
+
+  // Restore active/paused/unsaved timer state after refresh
   function restoreState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -567,6 +657,24 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (notesInput && typeof saved.notes === "string") {
         notesInput.value = saved.notes;
+      }
+
+      if (saved.status === "pending_save" && saved.pendingPayload) {
+        status = "pending_save";
+        remainingSeconds = 0;
+        pendingPayload = saved.pendingPayload;
+        showNotification(
+          "Unsaved completed session",
+          "We kept your finished session locally. Click Retry save to persist it.",
+          null,
+          true,
+          "Retry save"
+        );
+        renderUI();
+        if (navigator.onLine !== false) {
+          saveCompletedSession();
+        }
+        return;
       }
 
       if (saved.status === "paused") {

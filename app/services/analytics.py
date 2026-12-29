@@ -44,10 +44,10 @@ def _deadline_label(due_at: str, today: date) -> str:
     return f"Due in {days} days"
 
 
-def _exam_countdown_label(exam_at: str, today: date) -> tuple[int, str]:
+def _exam_countdown_label(exam_at: str, today: date) -> tuple[int | None, str]:
     dt = parse_local_datetime(exam_at)
     if not dt:
-        return 0, ""
+        return None, ""
     days = (dt.date() - today).days
     if days < 0:
         return days, "Past"
@@ -153,15 +153,17 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
         """,
         (user_id, now_iso),
     ).fetchall()
-    upcoming_deadlines = [
-        {
-            **dict(r),
-            "due_display": format_human_datetime(r["due_at"]),
-            "due_label": _deadline_label(r["due_at"], today),
-            "days_until": (parse_local_datetime(r["due_at"]).date() - today).days,
-        }
-        for r in upcoming_rows
-    ]
+    upcoming_deadlines = []
+    for r in upcoming_rows:
+        due_dt = parse_local_datetime(r["due_at"])
+        upcoming_deadlines.append(
+            {
+                **dict(r),
+                "due_display": format_human_datetime(r["due_at"]),
+                "due_label": _deadline_label(r["due_at"], today),
+                "days_until": (due_dt.date() - today).days if due_dt else None,
+            }
+        )
 
     # 5. Next upcoming exam & exams within 7 days (for reminders)
     upcoming_exam_rows = db.execute(
@@ -212,7 +214,7 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
             }
         )
     for a in upcoming_deadlines:
-        if 0 <= a["days_until"] <= 3:
+        if a["days_until"] is not None and 0 <= a["days_until"] <= 3:
             reminders.append(
                 {
                     "kind": "warning",
@@ -225,7 +227,7 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
             )
     for r in upcoming_exam_rows:
         days_left, countdown = _exam_countdown_label(r["exam_at"], today)
-        if 0 <= days_left <= 7:
+        if days_left is not None and 0 <= days_left <= 7:
             reminders.append(
                 {
                     "kind": "primary",
@@ -435,6 +437,8 @@ def get_progress_data(
 
     for row in window_sessions:
         day_iso = format_date_part(row["start_at"])
+        if not day_iso:
+            continue
         hours = session_duration_hours(row["start_at"], row["end_at"])
 
         if week_start.isoformat() <= day_iso <= week_end.isoformat():

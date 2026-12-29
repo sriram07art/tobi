@@ -83,85 +83,88 @@
           </div>
         </article>
       </div>
-
-      <!-- Edit modal -->
-      <div class="modal fade sf-modal" id="editSubjectModal{{ s.id }}" tabindex="-1" aria-labelledby="editSubjectLabel{{ s.id }}" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-          <form method="post" action="{{ url_for('subjects.edit', subject_id=s.id) }}" class="modal-content">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="modal-header">
-              <h3 class="h6 fw-bold modal-title" id="editSubjectLabel{{ s.id }}">Edit subject</h3>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body d-flex flex-column gap-3">
-              <div>
-                <label for="edit-name-{{ s.id }}" class="form-label fw-semibold small mb-1">Subject name <span class="required-star">*</span></label>
-                <input id="edit-name-{{ s.id }}" name="name" type="text" maxlength="60" required value="{{ s.name }}" class="form-control sf-input">
-              </div>
-              <div class="row g-3">
-                <div class="col-6">
-                  <label for="edit-code-{{ s.id }}" class="form-label fw-semibold small mb-1">Course code</label>
-                  <input id="edit-code-{{ s.id }}" name="code" type="text" maxlength="15" value="{{ s.code or '' }}" placeholder="e.g. CS-304" class="form-control sf-input">
-                </div>
-                <div class="col-6">
-                  <label for="edit-target-{{ s.id }}" class="form-label fw-semibold small mb-1">Weekly target (hrs)</label>
-                  <input id="edit-target-{{ s.id }}" name="weekly_target_hours" type="number" min="0" max="40" step="0.5" value="{{ s.weekly_target_hours }}" class="form-control sf-input tabular-nums">
-                </div>
-              </div>
-              <div>
-                <span class="form-label fw-semibold small d-block mb-2">Color</span>
-                <div class="d-flex flex-wrap gap-2">
-                  {% for hex, label in subject_colors %}
-                    <label title="{{ label }}">
-                      <input type="radio" name="color" value="{{ hex }}" aria-label="{{ label }}" class="visually-hidden" {% if s.color|upper == hex|upper %}checked{% endif %}>
-                      <span class="sf-swatch" style="background-color: {{ hex }};"></span>
-                    </label>
-                  {% endfor %}
-                </div>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-sf-outline" data-bs-dismiss="modal">Cancel</button>
-              <button type="submit" class="btn btn-sf-primary px-4">Save changes</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- Delete confirmation modal (explicit cascade warning per FR-07) -->
-      <div class="modal fade sf-modal" id="deleteSubjectModal{{ s.id }}" tabindex="-1" aria-labelledby="deleteSubjectLabel{{ s.id }}" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-          <form method="post" action="{{ url_for('subjects.delete', subject_id=s.id) }}" class="modal-content">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="modal-header">
-              <h3 class="h6 fw-bold modal-title" id="deleteSubjectLabel{{ s.id }}">Delete "{{ s.name }}"?</h3>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              <div class="sf-alert-danger p-3 small mb-0 d-flex align-items-start gap-2">
-                <span class="mt-1">{{ icon('alert-triangle', 16) }}</span>
-                <div>
-                  Deleting this subject will permanently remove
-                  <strong>{{ s.session_count }} study session{{ '' if s.session_count == 1 else 's' }}</strong>,
-                  <strong>{{ s.assignment_count }} assignment{{ '' if s.assignment_count == 1 else 's' }}</strong>, and
-                  <strong>{{ s.exam_count }} exam{{ '' if s.exam_count == 1 else 's' }}</strong>.
-                  {% if s.task_count > 0 %}
-                    Its <strong>{{ s.task_count }} daily task{{ '' if s.task_count == 1 else 's' }}</strong> will be kept without a subject.
-                  {% else %}
-                    Any linked daily tasks are kept without a subject.
-                  {% endif %}
-                </div>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-sf-outline" data-bs-dismiss="modal">Cancel</button>
-              <button type="submit" class="btn btn-sf-danger px-4">Delete subject</button>
-            </div>
-          </form>
-        </div>
-      </div>
     {% endfor %}
   </div>
+
+  <!-- Edit & Delete modals rendered outside .row to avoid Bootstrap gutter offsets -->
+  {% for s in subjects %}
+    <!-- Edit modal -->
+    <div class="modal fade sf-modal" id="editSubjectModal{{ s.id }}" tabindex="-1" aria-labelledby="editSubjectLabel{{ s.id }}" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{{ url_for('subjects.edit', subject_id=s.id) }}" class="modal-content">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="modal-header">
+            <h3 class="h6 fw-bold modal-title" id="editSubjectLabel{{ s.id }}">Edit subject</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body d-flex flex-column gap-3">
+            <div>
+              <label for="edit-name-{{ s.id }}" class="form-label fw-semibold small mb-1">Subject name <span class="required-star">*</span></label>
+              <input id="edit-name-{{ s.id }}" name="name" type="text" maxlength="60" required value="{{ s.name }}" class="form-control sf-input">
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label for="edit-code-{{ s.id }}" class="form-label fw-semibold small mb-1">Course code</label>
+                <input id="edit-code-{{ s.id }}" name="code" type="text" maxlength="15" value="{{ s.code or '' }}" placeholder="e.g. CS-304" class="form-control sf-input">
+              </div>
+              <div class="col-6">
+                <label for="edit-target-{{ s.id }}" class="form-label fw-semibold small mb-1">Weekly target (hrs)</label>
+                <input id="edit-target-{{ s.id }}" name="weekly_target_hours" type="number" min="0" max="40" step="0.5" value="{{ s.weekly_target_hours }}" class="form-control sf-input tabular-nums">
+              </div>
+            </div>
+            <div>
+              <span class="form-label fw-semibold small d-block mb-2">Color</span>
+              <div class="d-flex flex-wrap gap-2">
+                {% for hex, label in subject_colors %}
+                  <label title="{{ label }}">
+                    <input type="radio" name="color" value="{{ hex }}" aria-label="{{ label }}" class="visually-hidden" {% if s.color|upper == hex|upper %}checked{% endif %}>
+                    <span class="sf-swatch" style="background-color: {{ hex }};"></span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sf-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sf-primary px-4">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete confirmation modal (explicit cascade warning per FR-07) -->
+    <div class="modal fade sf-modal" id="deleteSubjectModal{{ s.id }}" tabindex="-1" aria-labelledby="deleteSubjectLabel{{ s.id }}" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{{ url_for('subjects.delete', subject_id=s.id) }}" class="modal-content">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="modal-header">
+            <h3 class="h6 fw-bold modal-title" id="deleteSubjectLabel{{ s.id }}">Delete "{{ s.name }}"?</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="sf-alert-danger p-3 small mb-0 d-flex align-items-start gap-2">
+              <span class="mt-1">{{ icon('alert-triangle', 16) }}</span>
+              <div>
+                Deleting this subject will permanently remove
+                <strong>{{ s.session_count }} study session{{ '' if s.session_count == 1 else 's' }}</strong>,
+                <strong>{{ s.assignment_count }} assignment{{ '' if s.assignment_count == 1 else 's' }}</strong>, and
+                <strong>{{ s.exam_count }} exam{{ '' if s.exam_count == 1 else 's' }}</strong>.
+                {% if s.task_count > 0 %}
+                  Its <strong>{{ s.task_count }} daily task{{ '' if s.task_count == 1 else 's' }}</strong> will be kept without a subject.
+                {% else %}
+                  Any linked daily tasks are kept without a subject.
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sf-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sf-danger px-4">Delete subject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
 {% else %}
   <div class="sf-card sf-empty">
     <div class="sf-empty-icon">{{ icon('book', 26) }}</div>

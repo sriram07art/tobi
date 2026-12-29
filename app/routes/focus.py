@@ -10,7 +10,7 @@ from flask import Blueprint, flash, g, jsonify, redirect, render_template, reque
 
 from app.auth_utils import get_owned_record, login_required, user_owns_subject
 from app.db import get_db
-from app.validators import local_now, parse_iso_date, parse_positive_int
+from app.validators import get_app_tz, local_now, parse_iso_date, parse_positive_int
 
 focus_bp = Blueprint("focus", __name__, url_prefix="/focus")
 
@@ -40,12 +40,12 @@ def format_duration_minutes(minutes: int) -> str:
 
 
 def _format_completed_time(utc_iso: str | None) -> str:
-    """Convert stored UTC ISO timestamp into local server HH:MM time."""
+    """Convert stored UTC ISO timestamp into APP_TIMEZONE (IST) HH:MM time."""
     if not utc_iso:
         return ""
     try:
         dt_utc = datetime.strptime(utc_iso[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-        return dt_utc.astimezone().strftime("%H:%M")
+        return dt_utc.astimezone(get_app_tz()).strftime("%H:%M")
     except ValueError:
         return utc_iso[11:16] if len(utc_iso) >= 16 else ""
 
@@ -251,6 +251,42 @@ def complete_session():
     started_at = str(raw_started).strip()[:30] if raw_started else None
 
     db = get_db()
+    if started_at:
+        existing_row = db.execute(
+            """
+            SELECT fs.id, fs.subject_id, fs.mode, fs.duration_minutes,
+                   fs.completed_date, fs.started_at, fs.completed_at, fs.notes,
+                   s.name AS subject_name, s.code AS subject_code, s.color AS subject_color
+            FROM focus_sessions fs
+            LEFT JOIN subjects s ON s.id = fs.subject_id
+            WHERE fs.user_id = ? AND fs.mode = ? AND fs.duration_minutes = ?
+              AND fs.started_at = ?
+            LIMIT 1;
+            """,
+            (g.user["id"], mode, duration_minutes, started_at),
+        ).fetchone()
+        if existing_row is not None:
+            message = (
+                f"{duration_minutes}-minute focus session was already saved."
+                if mode == "focus"
+                else f"{MODE_LABELS[mode]} ({duration_minutes} min) was already saved."
+            )
+            if _wants_json():
+                return (
+                    jsonify(
+                        {
+                            "id": existing_row["id"],
+                            "duplicate": True,
+                            "message": message,
+                            "session": _serialize_session(existing_row),
+                            "today_stats": _get_day_stats(db, g.user["id"], today_iso),
+                        }
+                    ),
+                    200,
+                )
+            flash(message, "info")
+            return redirect(url_for("focus.index", date=existing_row["completed_date"]))
+
     cursor = db.execute(
         """
         INSERT INTO focus_sessions

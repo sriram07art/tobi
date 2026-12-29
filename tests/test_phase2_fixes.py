@@ -133,15 +133,17 @@ def test_dashboard_eliminates_duplicate_subject_queries_and_inlines_json(client,
 
 
 def test_focus_completed_time_formats_local_without_utc_suffix(client):
-    """Covers BUG-09: UTC timestamp converts to local server HH:MM and UI drops 'UTC'."""
+    """Covers BUG-09: UTC timestamp converts to APP_TIMEZONE (IST) HH:MM and UI drops 'UTC'."""
+    from app.validators import get_app_tz
+
     utc_str = "2026-12-29T10:15:00Z"
-    expected_local = (
+    expected_ist = (
         datetime.strptime(utc_str[:19], "%Y-%m-%dT%H:%M:%S")
         .replace(tzinfo=timezone.utc)
-        .astimezone()
+        .astimezone(get_app_tz())
         .strftime("%H:%M")
     )
-    assert _format_completed_time(utc_str) == expected_local
+    assert _format_completed_time(utc_str) == expected_ist
 
     _register_and_login(client)
     tok = _csrf(client, "/focus")

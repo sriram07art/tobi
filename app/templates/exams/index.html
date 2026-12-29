@@ -63,7 +63,7 @@
               <td class="fw-semibold">{{ e.title }}</td>
               <td class="small sf-muted">{{ e.venue or '—' }}</td>
               <td>
-                <span class="badge rounded-pill tabular-nums {% if e.days_left < 0 %}sf-badge-soft-neutral{% elif e.days_left <= 3 %}sf-badge-soft-danger{% elif e.days_left <= 7 %}sf-badge-soft-warning{% else %}sf-badge-soft-primary{% endif %}">
+                <span class="badge rounded-pill tabular-nums {% if e.days_left is none or e.days_left < 0 %}sf-badge-soft-neutral{% elif e.days_left <= 3 %}sf-badge-soft-danger{% elif e.days_left <= 7 %}sf-badge-soft-warning{% else %}sf-badge-soft-primary{% endif %}">
                   {{ e.countdown }}
                 </span>
               </td>
@@ -74,6 +74,7 @@
                 <form method="post" action="{{ url_for('exams.delete', exam_id=e.id) }}" class="d-inline"
                       data-confirm="Delete this exam?">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="return_scope" value="{{ scope }}">
                   <button type="submit" class="btn-sf-icon danger" aria-label="Delete {{ e.title }}">
                     {{ icon('trash', 15) }}
                   </button>
@@ -92,7 +93,7 @@
       <article class="sf-card p-3" style="border-left: 4px solid {{ e.subject_color }};">
         <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
           <div class="fw-bold">{{ e.title }}</div>
-          <span class="badge rounded-pill tabular-nums flex-shrink-0 {% if e.days_left < 0 %}sf-badge-soft-neutral{% elif e.days_left <= 3 %}sf-badge-soft-danger{% elif e.days_left <= 7 %}sf-badge-soft-warning{% else %}sf-badge-soft-primary{% endif %}">
+          <span class="badge rounded-pill tabular-nums flex-shrink-0 {% if e.days_left is none or e.days_left < 0 %}sf-badge-soft-neutral{% elif e.days_left <= 3 %}sf-badge-soft-danger{% elif e.days_left <= 7 %}sf-badge-soft-warning{% else %}sf-badge-soft-primary{% endif %}">
             {{ e.countdown }}
           </span>
         </div>
@@ -107,6 +108,7 @@
           <form method="post" action="{{ url_for('exams.delete', exam_id=e.id) }}" class="m-0"
                 data-confirm="Delete this exam?">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="return_scope" value="{{ scope }}">
             <button type="submit" class="btn-sf-icon danger" aria-label="Delete exam">
               {{ icon('trash', 15) }}
             </button>
@@ -132,6 +134,7 @@
       <div class="modal-dialog modal-dialog-centered">
         <form method="post" action="{{ url_for('exams.edit', exam_id=e.id) }}" class="modal-content">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="return_scope" value="{{ scope }}">
           <div class="modal-header">
             <h2 class="h6 fw-bold modal-title">Edit exam</h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -195,6 +198,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <form id="exam-form" method="post" action="{{ url_for('exams.create') }}" class="modal-content">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="return_scope" value="{{ scope }}">
       <div class="modal-header">
         <h2 class="h6 fw-bold modal-title" id="addExamLabel">Add exam</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
