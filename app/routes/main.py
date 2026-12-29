@@ -26,7 +26,7 @@ def health():
     ).fetchone()["count"]
     return jsonify(
         {
-            "status": "ok" if fk_ok and table_count >= 6 else "degraded",
+            "status": "ok" if fk_ok and table_count >= 7 else "degraded",
             "database": "sqlite",
             "foreign_keys": fk_ok,
             "tables": table_count,

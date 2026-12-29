@@ -15,7 +15,7 @@ from app.db import get_db
 
 # Tables that carry `user_id` ownership — strict allowlist for safe SQL formatting.
 OWNED_TABLES = frozenset(
-    {"subjects", "study_sessions", "assignments", "exams", "tasks"}
+    {"subjects", "study_sessions", "assignments", "exams", "tasks", "focus_sessions"}
 )
 
 # Simple, reliable email check (matches browser email rules without being overly strict).

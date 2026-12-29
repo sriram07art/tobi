@@ -5,6 +5,7 @@
   'dashboard': 'Dashboard',
   'subjects': 'Subjects',
   'planner': 'Weekly Timetable',
+  'focus': 'Focus Mode',
   'assignments': 'Assignments',
   'tasks': 'Daily Tasks',
   'exams': 'Exams',
@@ -16,7 +17,7 @@
 <div class="sf-shell">
   <!-- Desktop persistent gradient sidebar -->
   <aside class="sf-sidebar d-none d-lg-flex" aria-label="Main navigation">
-    <a href="{{ url_for('dashboard.index') }}" class="d-flex align-items-center gap-2 px-2 py-2 mb-3 text-decoration-none text-white">
+    <a href="{{ url_for('dashboard.index') }}" class="d-flex align-items-center gap-2 px-2 py-1 mb-2 text-decoration-none text-white">
       <span class="sf-brand-mark sf-brand-mark-on-dark">
         {{ icon('graduation-cap', 22) }}
       </span>
@@ -41,6 +42,10 @@
       <a href="{{ url_for('planner.index') }}"
          class="sf-nav-link {% if active_page == 'planner' %}active{% endif %}">
         {{ icon('calendar', 18) }} Planner
+      </a>
+      <a href="{{ url_for('focus.index') }}"
+         class="sf-nav-link {% if active_page == 'focus' %}active{% endif %}">
+        {{ icon('timer', 18) }} Focus Mode
       </a>
       <a href="{{ url_for('assignments.index') }}"
          class="sf-nav-link {% if active_page == 'assignments' %}active{% endif %}">
@@ -109,12 +114,20 @@
       </div>
 
       <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-sf-icon sf-theme-toggle" data-theme-toggle
+                aria-label="Toggle dark mode" aria-pressed="false" title="Toggle light/dark theme">
+          <span class="sf-theme-icon-moon">{{ icon('moon', 17) }}</span>
+          <span class="sf-theme-icon-sun d-none">{{ icon('sun', 17) }}</span>
+        </button>
+
         <div class="dropdown">
           <button type="button" class="btn btn-sf-outline btn-sm dropdown-toggle" style="min-height: 38px; padding: 0 0.9rem;"
                   data-bs-toggle="dropdown" aria-expanded="false">
             {{ icon('plus', 15) }} <span class="d-none d-sm-inline">Quick add</span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow border mt-2 p-1" style="min-width: 210px;">
+            <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('focus.index') }}">{{ icon('timer', 15, 'text-primary') }} Start focus timer</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
             <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('subjects.index') }}">{{ icon('book', 15, 'text-primary') }} Add subject</a></li>
             <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('planner.index') }}">{{ icon('calendar', 15, 'text-info') }} Plan study session</a></li>
             <li><a class="dropdown-item rounded-3 py-2 small fw-medium d-flex align-items-center gap-2" href="{{ url_for('assignments.index') }}">{{ icon('clipboard-check', 15, 'text-danger') }} Add assignment</a></li>
@@ -167,7 +180,7 @@
     <a href="{{ url_for('exams.index') }}" class="sf-bottom-link {% if active_page == 'exams' %}active{% endif %}">
       {{ icon('file-text', 19) }}<span>Exams</span>
     </a>
-    <button type="button" class="sf-bottom-link {% if active_page in ('subjects', 'tasks', 'progress', 'profile') %}active{% endif %}"
+    <button type="button" class="sf-bottom-link {% if active_page in ('subjects', 'focus', 'tasks', 'progress', 'profile') %}active{% endif %}"
             data-bs-toggle="offcanvas" data-bs-target="#mobileMoreSheet" aria-controls="mobileMoreSheet">
       {{ icon('menu', 19) }}<span>More</span>
     </button>
@@ -181,6 +194,13 @@
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body d-flex flex-column gap-2 pb-4">
+      <a href="{{ url_for('focus.index') }}" class="sf-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
+        <span class="d-flex align-items-center gap-3">
+          <span class="sf-icon-badge sm sf-bg-blue-cyan">{{ icon('timer', 17) }}</span>
+          <span class="fw-semibold">Focus Mode</span>
+        </span>
+        {{ icon('chevron-right', 18, 'sf-muted') }}
+      </a>
       <a href="{{ url_for('subjects.index') }}" class="sf-card p-3 d-flex align-items-center justify-content-between text-decoration-none text-dark">
         <span class="d-flex align-items-center gap-3">
           <span class="sf-icon-badge sm sf-bg-purple-blue">{{ icon('book', 17) }}</span>

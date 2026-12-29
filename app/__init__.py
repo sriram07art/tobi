@@ -92,6 +92,7 @@ def _register_blueprints(app: Flask) -> None:
     from app.routes.auth import auth_bp
     from app.routes.dashboard import dashboard_bp
     from app.routes.exams import exams_bp
+    from app.routes.focus import focus_bp
     from app.routes.main import main_bp
     from app.routes.planner import planner_bp
     from app.routes.profile import profile_bp
@@ -107,6 +108,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(assignments_bp)
     app.register_blueprint(exams_bp)
     app.register_blueprint(tasks_bp)
+    app.register_blueprint(focus_bp)
     app.register_blueprint(progress_bp)
     app.register_blueprint(profile_bp)
 

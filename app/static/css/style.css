@@ -917,28 +917,28 @@ a.sf-link:hover {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  padding: 1rem 0.9rem;
+  padding: 0.85rem 0.9rem;
   box-shadow: 4px 0 24px -10px rgba(49, 46, 129, 0.3);
 }
 
 .sf-sidebar-section-label {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: rgba(255, 255, 255, 0.56);
-  padding: 0.55rem 0.75rem 0.22rem;
+  padding: 0.45rem 0.75rem 0.16rem;
 }
 
 .sf-nav-link {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem 0.85rem;
+  padding: 0.42rem 0.8rem;
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.82);
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   text-decoration: none;
   transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
@@ -958,8 +958,8 @@ a.sf-link:hover {
 
 .sf-sidebar-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.16);
-  padding-top: 0.75rem;
-  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  margin-top: 0.55rem;
 }
 
 .sf-content-wrap {
@@ -1197,6 +1197,248 @@ input[type="radio"]:checked + .sf-swatch {
   color: #FFFFFF;
   padding: 1.5rem 1.75rem;
   box-shadow: 0 12px 28px -10px rgba(59, 130, 246, 0.32);
+}
+
+/* ==========================================================================
+   Focus Mode Studio & Timer Ring
+   ========================================================================== */
+.sf-focus-strip {
+  height: 6px;
+  width: 100%;
+  background: var(--sf-grad-hero);
+  transition: background 260ms ease;
+}
+
+.sf-focus-card[data-active-mode="short_break"] .sf-focus-strip {
+  background: var(--sf-grad-cyan-blue);
+}
+
+.sf-focus-card[data-active-mode="long_break"] .sf-focus-strip {
+  background: var(--sf-grad-orange-pink);
+}
+
+.sf-focus-modes button {
+  white-space: nowrap;
+}
+
+.sf-focus-card[data-active-mode="short_break"] .sf-segmented button.active {
+  background: var(--sf-grad-cyan-blue);
+}
+
+.sf-focus-card[data-active-mode="long_break"] .sf-segmented button.active {
+  background: var(--sf-grad-orange-pink);
+}
+
+.sf-timer-ring-wrap {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 400px) {
+  .sf-timer-ring-wrap {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+.sf-timer-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.sf-timer-track {
+  stroke: var(--sf-surface-subtle);
+}
+
+.sf-timer-progress {
+  transition: stroke-dashoffset 280ms linear, stroke 240ms ease;
+}
+
+.sf-timer-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+.sf-timer-digits {
+  font-size: 3.1rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--sf-text);
+}
+
+@media (max-width: 400px) {
+  .sf-timer-digits {
+    font-size: 2.65rem;
+  }
+}
+
+.sf-focus-toast {
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-success-border);
+  border-left: 4px solid var(--sf-cyan);
+  border-radius: var(--sf-radius-card);
+  box-shadow: var(--sf-shadow-card);
+}
+
+.sf-focus-toast.is-error {
+  border-color: var(--sf-danger-border);
+  border-left-color: var(--sf-danger);
+}
+
+.sf-focus-history-item {
+  background-color: var(--sf-bg);
+  border: 1px solid var(--sf-border);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.sf-focus-history-item:hover {
+  border-color: var(--sf-border-strong);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Optional Dark Theme ([data-theme="dark"], toggled via topbar button)
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --sf-bg: #0B1120;
+  --sf-surface: #111827;
+  --sf-surface-subtle: #1E293B;
+  --sf-surface-hover: #1E293B;
+  --sf-text: #F1F5F9;
+  --sf-text-secondary: #CBD5E1;
+  --sf-text-muted: #94A3B8;
+  --sf-border: #1E293B;
+  --sf-border-strong: #334155;
+  --sf-input-border: #334155;
+  --sf-primary-soft: rgba(139, 92, 246, 0.2);
+  --sf-primary-text: #C4B5FD;
+  --sf-info-soft: rgba(59, 130, 246, 0.2);
+  --sf-info-text: #93C5FD;
+  --sf-cyan-soft: rgba(6, 182, 212, 0.2);
+  --sf-cyan-text: #67E8F9;
+  --sf-pink-soft: rgba(236, 72, 153, 0.2);
+  --sf-pink-text: #F9A8D4;
+  --sf-success: #6EE7B7;
+  --sf-success-bg: rgba(16, 185, 129, 0.16);
+  --sf-success-border: rgba(16, 185, 129, 0.35);
+  --sf-warning: #FDBA74;
+  --sf-warning-bg: rgba(249, 115, 22, 0.16);
+  --sf-warning-border: rgba(249, 115, 22, 0.35);
+  --sf-danger: #FDA4AF;
+  --sf-danger-bg: rgba(244, 63, 94, 0.16);
+  --sf-danger-border: rgba(244, 63, 94, 0.35);
+  --sf-danger-text: #FECDD3;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .sf-topbar,
+:root[data-theme="dark"] .sf-landing-header,
+:root[data-theme="dark"] .sf-bottom-nav {
+  background-color: rgba(15, 23, 42, 0.92);
+}
+
+:root[data-theme="dark"] .sf-input,
+:root[data-theme="dark"] .form-select,
+:root[data-theme="dark"] .form-control {
+  background-color: #0F172A;
+  color: var(--sf-text);
+  border-color: var(--sf-input-border);
+}
+
+:root[data-theme="dark"] .sf-input::placeholder {
+  color: #64748B;
+}
+
+:root[data-theme="dark"] .dropdown-menu,
+:root[data-theme="dark"] .offcanvas {
+  background-color: var(--sf-surface);
+  color: var(--sf-text);
+  border-color: var(--sf-border-strong);
+}
+
+:root[data-theme="dark"] .dropdown-item {
+  color: var(--sf-text-secondary);
+}
+
+:root[data-theme="dark"] .dropdown-item:hover {
+  background-color: var(--sf-surface-subtle);
+  color: var(--sf-text);
+}
+
+:root[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+:root[data-theme="dark"] .text-dark {
+  color: var(--sf-text) !important;
+}
+
+:root[data-theme="dark"] .sf-table,
+:root[data-theme="dark"] .table {
+  color: var(--sf-text);
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--sf-text);
+  --bs-table-border-color: var(--sf-border);
+}
+
+:root[data-theme="dark"] .sf-table tbody tr:hover td {
+  background-color: var(--sf-surface-subtle);
+}
+
+:root[data-theme="dark"] .sf-badge-soft-primary {
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+:root[data-theme="dark"] .sf-badge-soft-info {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+:root[data-theme="dark"] .sf-badge-soft-cyan {
+  border-color: rgba(6, 182, 212, 0.4);
+}
+
+:root[data-theme="dark"] .sf-badge-soft-pink {
+  border-color: rgba(236, 72, 153, 0.4);
+}
+
+:root[data-theme="dark"] .sf-alert-info {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+:root[data-theme="dark"] .border-top,
+:root[data-theme="dark"] .border-bottom,
+:root[data-theme="dark"] .border {
+  border-color: var(--sf-border-strong) !important;
+}
+
+:root[data-theme="dark"] .sf-stat-card:hover {
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .sf-nav-link.active {
+  background-color: #FFFFFF;
+  color: #4C1D95;
+}
+
+:root[data-theme="dark"] .sf-checkbox-btn {
+  background-color: #0F172A;
+  border-color: #64748B;
 }
 
 /* Respect reduced motion preferences */

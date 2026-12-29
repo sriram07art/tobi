@@ -50,4 +50,39 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  // Optional Light / Dark theme toggle (defaults to light theme).
+  const THEME_KEY = "studyflow_theme";
+  const applyTheme = (theme) => {
+    const resolved = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", resolved);
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      const isDark = resolved === "dark";
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      const moon = btn.querySelector(".sf-theme-icon-moon");
+      const sun = btn.querySelector(".sf-theme-icon-sun");
+      if (moon) moon.classList.toggle("d-none", isDark);
+      if (sun) sun.classList.toggle("d-none", !isDark);
+    });
+  };
+
+  try {
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  } catch (_err) {
+    applyTheme("light");
+  }
+
+  document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      const next = current === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (_err) {
+        // Ignore storage restrictions.
+      }
+      applyTheme(next);
+    });
+  });
 });

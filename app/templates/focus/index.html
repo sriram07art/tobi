@@ -1,0 +1,282 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Focus Mode — {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div id="focus-app"
+     data-complete-url="{{ url_for('focus.complete_session') }}"
+     data-csrf-token="{{ csrf_token() }}"
+     data-today-iso="{{ today_iso }}"
+     data-selected-date="{{ selected_date }}"
+     data-is-today="{{ 'true' if is_today else 'false' }}">
+
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.025em;">Focus Mode</h1>
+      <p class="sf-muted small mb-0">Stay deep in flow with distraction-free Pomodoro study sessions</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" id="focus-sound-toggle" class="btn btn-sf-outline btn-sm px-3"
+              aria-pressed="true" aria-label="Toggle completion sound">
+        <span id="focus-sound-icon-on">{{ icon('volume-2', 16) }}</span>
+        <span id="focus-sound-icon-off" class="d-none">{{ icon('volume-x', 16) }}</span>
+        <span id="focus-sound-label">Sound on</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Completion notification banner (hidden until a session finishes) -->
+  <div id="focus-notification" class="sf-focus-toast p-3 mb-4 d-none" role="status" aria-live="polite">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        <span class="sf-icon-badge sm sf-bg-cyan-blue flex-shrink-0">{{ icon('check-circle', 18) }}</span>
+        <div class="min-w-0">
+          <div id="focus-notification-title" class="fw-bold small">Session completed!</div>
+          <div id="focus-notification-detail" class="sf-muted small">Great work — your session was saved.</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="focus-next-action" class="btn btn-sf-primary btn-sm px-3" style="min-height: 36px;">
+          Start short break
+        </button>
+        <button type="button" id="focus-notification-close" class="btn-close" aria-label="Dismiss notification"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Focus KPI Row (real SQLite totals) -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-4">
+      <div class="sf-stat-card accent-purple h-100 d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <div class="sf-stat-label mb-1">Today’s focus time</div>
+          <div class="sf-stat-value" id="stat-today-focus-time">{{ today_stats.focus_time_label }}</div>
+          <div class="small sf-muted mt-1 tabular-nums" id="stat-today-focus-mins">{{ today_stats.focus_minutes }} min logged today</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-purple-blue">{{ icon('timer', 18) }}</span>
+      </div>
+    </div>
+
+    <div class="col-6 col-sm-4">
+      <div class="sf-stat-card accent-blue h-100 d-flex flex-column-reverse flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+        <div class="min-w-0 w-100">
+          <div class="sf-stat-label mb-1">Focus sessions</div>
+          <div class="sf-stat-value" id="stat-today-focus-count">{{ today_stats.focus_sessions }}</div>
+          <div class="small sf-muted mt-1 text-truncate">Completed today</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-blue-cyan">{{ icon('check-circle', 18) }}</span>
+      </div>
+    </div>
+
+    <div class="col-6 col-sm-4">
+      <div class="sf-stat-card accent-cyan h-100 d-flex flex-column-reverse flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+        <div class="min-w-0 w-100">
+          <div class="sf-stat-label mb-1">Breaks taken</div>
+          <div class="sf-stat-value" id="stat-today-break-count">{{ today_stats.break_sessions }}</div>
+          <div class="small sf-muted mt-1 text-truncate">Rest &amp; recharge</div>
+        </div>
+        <span class="sf-icon-badge sm sf-bg-cyan-blue">{{ icon('coffee', 18) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace: Timer Studio (7) + History Panel (5) -->
+  <div class="row g-4">
+    <!-- Left: Focus Timer Card -->
+    <div class="col-12 col-xl-7">
+      <section class="sf-card sf-focus-card overflow-hidden h-100 d-flex flex-column" data-active-mode="focus" id="focus-timer-card">
+        <div class="sf-focus-strip" id="focus-strip"></div>
+
+        <div class="p-3 p-md-4 p-lg-5 d-flex flex-column align-items-center flex-grow-1">
+          <!-- Mode Selector Pills -->
+          <div class="sf-segmented sf-focus-modes mb-4" role="tablist" aria-label="Timer mode">
+            <button type="button" role="tab" aria-selected="true"
+                    class="active" data-focus-mode="focus" data-duration="25">
+              Focus <span class="d-none d-sm-inline">· 25m</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false"
+                    data-focus-mode="short_break" data-duration="5">
+              Short break <span class="d-none d-sm-inline">· 5m</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false"
+                    data-focus-mode="long_break" data-duration="15">
+              Long break <span class="d-none d-sm-inline">· 15m</span>
+            </button>
+          </div>
+
+          <!-- Circular SVG Gradient Countdown Ring -->
+          <div class="sf-timer-ring-wrap mb-4">
+            <svg class="sf-timer-svg" viewBox="0 0 260 260" role="img" aria-label="Focus session countdown timer">
+              <defs>
+                <linearGradient id="sfGradFocus" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#8B5CF6"/>
+                  <stop offset="55%" stop-color="#3B82F6"/>
+                  <stop offset="100%" stop-color="#06B6D4"/>
+                </linearGradient>
+                <linearGradient id="sfGradShortBreak" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#06B6D4"/>
+                  <stop offset="100%" stop-color="#3B82F6"/>
+                </linearGradient>
+                <linearGradient id="sfGradLongBreak" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F97316"/>
+                  <stop offset="100%" stop-color="#EC4899"/>
+                </linearGradient>
+              </defs>
+              <circle class="sf-timer-track" cx="130" cy="130" r="112" stroke-width="14" fill="none"/>
+              <circle id="focus-ring-progress" class="sf-timer-progress" cx="130" cy="130" r="112"
+                      stroke="url(#sfGradFocus)" stroke-width="14" fill="none" stroke-linecap="round"
+                      stroke-dasharray="703.72" stroke-dashoffset="0"/>
+            </svg>
+            <div class="sf-timer-center">
+              <span id="focus-status-badge" class="badge rounded-pill sf-badge-soft-primary mb-2">Ready</span>
+              <div id="focus-time-display" class="sf-timer-digits tabular-nums">25:00</div>
+              <div id="focus-mode-caption" class="small sf-muted fw-medium mt-1">Focus session</div>
+            </div>
+          </div>
+
+          <!-- Subject Selection & Optional Note -->
+          <div class="w-100 mb-4" style="max-width: 440px;">
+            <div class="mb-2">
+              <label for="focus-subject" class="form-label small fw-semibold mb-1">Subject</label>
+              <select id="focus-subject" class="form-select sf-input">
+                <option value="" data-color="#8B5CF6">General study (no subject)</option>
+                {% for s in subjects %}
+                  <option value="{{ s.id }}" data-color="{{ s.color }}">{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="focus-notes" class="form-label small fw-semibold mb-1">Session goal <span class="sf-muted fw-normal">(optional)</span></label>
+              <input id="focus-notes" type="text" maxlength="200" class="form-control sf-input"
+                     placeholder="e.g. Revise normalization chapters 1–3">
+            </div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-4">
+            <button type="button" id="focus-btn-start" class="btn btn-sf-primary px-4">
+              {{ icon('play', 16) }} Start
+            </button>
+            <button type="button" id="focus-btn-pause" class="btn btn-sf-outline px-4 d-none">
+              {{ icon('pause', 16) }} Pause
+            </button>
+            <button type="button" id="focus-btn-resume" class="btn btn-sf-primary px-4 d-none">
+              {{ icon('play', 16) }} Resume
+            </button>
+            <button type="button" id="focus-btn-reset" class="btn btn-sf-outline px-4">
+              {{ icon('rotate-ccw', 16) }} Reset
+            </button>
+          </div>
+
+          <!-- Daily Goal Progress Footer -->
+          <div class="w-100 border-top pt-3 mt-auto">
+            <div class="d-flex align-items-center justify-content-between small mb-2">
+              <span class="fw-semibold sf-text-secondary">Daily focus goal</span>
+              <span class="sf-muted tabular-nums" id="focus-goal-label">
+                {{ today_stats.focus_minutes }} / {{ today_stats.goal_minutes }} min ({{ today_stats.goal_pct }}%)
+              </span>
+            </div>
+            <div class="sf-progress sm" role="progressbar" aria-label="Daily focus goal progress"
+                 aria-valuenow="{{ today_stats.goal_pct }}" aria-valuemin="0" aria-valuemax="100" id="focus-goal-bar-wrap">
+              <div class="sf-progress-bar" id="focus-goal-bar" style="width: {{ today_stats.goal_pct }}%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right: Completed Focus Session History -->
+    <div class="col-12 col-xl-5">
+      <div class="d-flex flex-column gap-3 h-100">
+        <section class="sf-card p-3 p-md-4 flex-grow-1 d-flex flex-column">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-0">Session history</h2>
+              <p class="sf-muted small mb-0 tabular-nums">{{ date_label }}</p>
+            </div>
+            <div class="btn-group" role="group" aria-label="History date navigation">
+              <a href="{{ url_for('focus.index', date=prev_date) }}" class="btn btn-sf-outline btn-sm px-2" style="min-height: 34px;" aria-label="Previous day">
+                {{ icon('chevron-left', 15) }}
+              </a>
+              <a href="{{ url_for('focus.index', date=today_iso) }}" class="btn btn-sf-outline btn-sm px-2" style="min-height: 34px;">Today</a>
+              <a href="{{ url_for('focus.index', date=next_date) }}" class="btn btn-sf-outline btn-sm px-2" style="min-height: 34px;" aria-label="Next day">
+                {{ icon('chevron-right', 15) }}
+              </a>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="badge rounded-pill sf-badge-soft-primary tabular-nums" id="history-focus-badge">
+              {{ day_stats.focus_time_label }} focused
+            </span>
+            <span class="badge rounded-pill sf-badge-soft-neutral tabular-nums" id="history-count-badge">
+              {{ history|length }} session{{ '' if history|length == 1 else 's' }}
+            </span>
+          </div>
+
+          <div id="focus-history-list" class="d-flex flex-column gap-2 {% if not history %}d-none{% endif %}">
+            {% for item in history %}
+              <article class="sf-focus-history-item" data-session-id="{{ item.id }}">
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                  <div class="min-w-0 flex-grow-1">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                      <span class="sf-color-dot" style="width: 8px; height: 8px; background-color: {{ item.subject_color }};"></span>
+                      <span class="fw-semibold small text-truncate">{{ item.subject_name }}</span>
+                      {% if item.subject_code %}
+                        <span class="sf-muted small">({{ item.subject_code }})</span>
+                      {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                      <span class="badge rounded-pill {% if item.mode == 'focus' %}sf-badge-soft-primary{% elif item.mode == 'short_break' %}sf-badge-soft-cyan{% else %}sf-badge-soft-pink{% endif %}" style="font-size: 0.68rem;">
+                        {{ item.mode_label }}
+                      </span>
+                      <span class="sf-muted tabular-nums">{{ item.duration_minutes }} min</span>
+                      {% if item.completed_time %}
+                        <span class="sf-muted tabular-nums">· {{ item.completed_time }} UTC</span>
+                      {% endif %}
+                    </div>
+                    {% if item.notes %}
+                      <p class="sf-muted small mb-0 mt-1 text-break">{{ item.notes }}</p>
+                    {% endif %}
+                  </div>
+                  <form method="post" action="{{ item.delete_url }}" class="m-0 flex-shrink-0"
+                        data-confirm="Delete this focus session from history?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-sf-icon danger" aria-label="Delete focus session">
+                      {{ icon('trash', 15) }}
+                    </button>
+                  </form>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+
+          <div id="focus-history-empty" class="sf-empty my-auto py-4 {% if history %}d-none{% endif %}">
+            <div class="sf-empty-icon">{{ icon('timer', 26) }}</div>
+            <h3 class="h6 fw-semibold mb-1">No sessions recorded yet</h3>
+            <p class="sf-muted small mb-0">
+              Complete a 25-minute focus timer or break to build your daily focus history.
+            </p>
+          </div>
+        </section>
+
+        <!-- Helpful quick link card -->
+        <div class="sf-card p-3 d-flex align-items-center justify-content-between gap-2">
+          <div class="small">
+            <div class="fw-semibold">Pair Focus Mode with your timetable</div>
+            <div class="sf-muted">Schedule study blocks or view weekly totals.</div>
+          </div>
+          <div class="d-flex gap-2 flex-shrink-0">
+            <a href="{{ url_for('planner.index') }}" class="btn btn-sf-outline btn-sm px-3" style="min-height: 36px;">Planner</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/focus.js', v=1) }}"></script>
+{% endblock %}

@@ -78,6 +78,7 @@ def reset_database(database_path: str | Path, schema_path: str | Path | None = N
         conn.execute("PRAGMA foreign_keys = OFF;")
         conn.executescript(
             """
+            DROP TABLE IF EXISTS focus_sessions;
             DROP TABLE IF EXISTS tasks;
             DROP TABLE IF EXISTS exams;
             DROP TABLE IF EXISTS assignments;

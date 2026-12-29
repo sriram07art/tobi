@@ -124,6 +124,25 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 
 -- ---------------------------------------------------------------------------
+-- 7. focus_sessions: Completed Focus Mode (Pomodoro) & break sessions
+--    Deleting a subject sets subject_id to NULL so focus history is preserved.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS focus_sessions (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id          INTEGER NOT NULL,
+    subject_id       INTEGER,
+    mode             TEXT    NOT NULL DEFAULT 'focus'
+                             CHECK (mode IN ('focus', 'short_break', 'long_break')),
+    duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 1 AND 180),
+    completed_date   TEXT    NOT NULL CHECK (length(completed_date) = 10),
+    started_at       TEXT,
+    completed_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    notes            TEXT    CHECK (notes IS NULL OR length(notes) <= 200),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES subjects (id) ON DELETE SET NULL
+);
+
+-- ---------------------------------------------------------------------------
 -- Indexes for frequent ownership, date-range, and foreign-key lookups (NFR-02)
 -- ---------------------------------------------------------------------------
 
@@ -158,3 +177,11 @@ CREATE INDEX IF NOT EXISTS idx_tasks_user_date
     ON tasks (user_id, task_date);
 CREATE INDEX IF NOT EXISTS idx_tasks_subject_id
     ON tasks (subject_id);
+
+-- focus_sessions
+CREATE INDEX IF NOT EXISTS idx_focus_sessions_user_date
+    ON focus_sessions (user_id, completed_date);
+CREATE INDEX IF NOT EXISTS idx_focus_sessions_user_mode_date
+    ON focus_sessions (user_id, mode, completed_date);
+CREATE INDEX IF NOT EXISTS idx_focus_sessions_subject_id
+    ON focus_sessions (subject_id);

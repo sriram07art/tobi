@@ -65,6 +65,7 @@ def test_all_blueprints_registered(app):
         "assignments",
         "exams",
         "tasks",
+        "focus",
         "progress",
         "profile",
     }
@@ -107,7 +108,7 @@ def test_landing_page_and_health_endpoint(app):
         "status": "ok",
         "database": "sqlite",
         "foreign_keys": True,
-        "tables": 6,
+        "tables": 7,
     }
 
 
@@ -131,7 +132,15 @@ def test_tables_indexes_and_foreign_keys_enabled(conn: sqlite3.Connection):
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';"
         ).fetchall()
     }
-    assert tables == {"users", "subjects", "study_sessions", "assignments", "exams", "tasks"}
+    assert tables == {
+        "users",
+        "subjects",
+        "study_sessions",
+        "assignments",
+        "exams",
+        "tasks",
+        "focus_sessions",
+    }
 
     indexes = {
         row["name"]
@@ -151,6 +160,9 @@ def test_tables_indexes_and_foreign_keys_enabled(conn: sqlite3.Connection):
         "idx_exams_subject_id",
         "idx_tasks_user_date",
         "idx_tasks_subject_id",
+        "idx_focus_sessions_user_date",
+        "idx_focus_sessions_user_mode_date",
+        "idx_focus_sessions_subject_id",
     }.issubset(indexes)
 
 
