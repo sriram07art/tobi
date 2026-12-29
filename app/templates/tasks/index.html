@@ -109,16 +109,16 @@
             </div>
             <div class="modal-body d-flex flex-column gap-3">
               <div>
-                <label class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
-                <input name="title" type="text" maxlength="120" required value="{{ t.title }}" class="form-control sf-input">
+                <label for="edit-task-title-{{ t.id }}" class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
+                <input id="edit-task-title-{{ t.id }}" name="title" type="text" maxlength="120" required value="{{ t.title }}" class="form-control sf-input">
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Date <span class="required-star">*</span></label>
-                <input name="task_date" type="date" required value="{{ t.task_date }}" class="form-control sf-input">
+                <label for="edit-task-date-{{ t.id }}" class="form-label fw-semibold small mb-1">Date <span class="required-star">*</span></label>
+                <input id="edit-task-date-{{ t.id }}" name="task_date" type="date" required value="{{ t.task_date }}" class="form-control sf-input">
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Subject (optional)</label>
-                <select name="subject_id" class="form-select sf-input">
+                <label for="edit-task-subject-{{ t.id }}" class="form-label fw-semibold small mb-1">Subject (optional)</label>
+                <select id="edit-task-subject-{{ t.id }}" name="subject_id" class="form-select sf-input">
                   <option value="">No subject</option>
                   {% for s in subjects %}
                     <option value="{{ s.id }}" {% if s.id == t.subject_id %}selected{% endif %}>{{ s.name }}</option>

@@ -177,34 +177,34 @@
             <input type="hidden" name="return_date" value="{{ selected_date }}">
             <div class="modal-body d-flex flex-column gap-3">
               <div>
-                <label class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
-                <select name="subject_id" class="form-select sf-input" required>
+                <label for="edit-sess-subject-{{ sess.id }}" class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
+                <select id="edit-sess-subject-{{ sess.id }}" name="subject_id" class="form-select sf-input" required>
                   {% for s in subjects %}
                     <option value="{{ s.id }}" {% if s.id == sess.subject_id %}selected{% endif %}>{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
                   {% endfor %}
                 </select>
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Topic</label>
-                <input name="topic" type="text" maxlength="120" value="{{ sess.topic or '' }}" placeholder="e.g. Query Optimization" class="form-control sf-input">
+                <label for="edit-sess-topic-{{ sess.id }}" class="form-label fw-semibold small mb-1">Topic</label>
+                <input id="edit-sess-topic-{{ sess.id }}" name="topic" type="text" maxlength="120" value="{{ sess.topic or '' }}" placeholder="e.g. Query Optimization" class="form-control sf-input">
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Date <span class="required-star">*</span></label>
-                <input name="session_date" type="date" value="{{ sess.date }}" class="form-control sf-input" required>
+                <label for="edit-sess-date-{{ sess.id }}" class="form-label fw-semibold small mb-1">Date <span class="required-star">*</span></label>
+                <input id="edit-sess-date-{{ sess.id }}" name="session_date" type="date" value="{{ sess.date }}" class="form-control sf-input" required>
               </div>
               <div class="row g-3">
                 <div class="col-6">
-                  <label class="form-label fw-semibold small mb-1">Start <span class="required-star">*</span></label>
-                  <input name="start_time" type="time" value="{{ sess.start_time }}" class="form-control sf-input" required>
+                  <label for="edit-sess-start-{{ sess.id }}" class="form-label fw-semibold small mb-1">Start <span class="required-star">*</span></label>
+                  <input id="edit-sess-start-{{ sess.id }}" name="start_time" type="time" value="{{ sess.start_time }}" class="form-control sf-input" required>
                 </div>
                 <div class="col-6">
-                  <label class="form-label fw-semibold small mb-1">End <span class="required-star">*</span></label>
-                  <input name="end_time" type="time" value="{{ sess.end_time }}" class="form-control sf-input" required>
+                  <label for="edit-sess-end-{{ sess.id }}" class="form-label fw-semibold small mb-1">End <span class="required-star">*</span></label>
+                  <input id="edit-sess-end-{{ sess.id }}" name="end_time" type="time" value="{{ sess.end_time }}" class="form-control sf-input" required>
                 </div>
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Status</label>
-                <select name="status" class="form-select sf-input">
+                <label for="edit-sess-status-{{ sess.id }}" class="form-label fw-semibold small mb-1">Status</label>
+                <select id="edit-sess-status-{{ sess.id }}" name="status" class="form-select sf-input">
                   <option value="Planned" {% if sess.status == 'Planned' %}selected{% endif %}>Planned</option>
                   <option value="Completed" {% if sess.status == 'Completed' %}selected{% endif %}>Completed</option>
                 </select>

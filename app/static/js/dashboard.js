@@ -49,6 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 250 },
         plugins: {
           legend: {
             position: "bottom",

@@ -212,43 +212,43 @@
             </div>
             <div class="modal-body d-flex flex-column gap-3">
               <div>
-                <label class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
-                <select name="subject_id" class="form-select sf-input" required>
+                <label for="edit-asgn-subject-{{ a.id }}" class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
+                <select id="edit-asgn-subject-{{ a.id }}" name="subject_id" class="form-select sf-input" required>
                   {% for s in subjects %}
                     <option value="{{ s.id }}" {% if s.id == a.subject_id %}selected{% endif %}>{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
                   {% endfor %}
                 </select>
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
-                <input name="title" type="text" maxlength="120" required value="{{ a.title }}" class="form-control sf-input">
+                <label for="edit-asgn-title-{{ a.id }}" class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
+                <input id="edit-asgn-title-{{ a.id }}" name="title" type="text" maxlength="120" required value="{{ a.title }}" class="form-control sf-input">
               </div>
               <div>
-                <label class="form-label fw-semibold small mb-1">Description</label>
-                <textarea name="description" rows="2" maxlength="2000" class="form-control sf-input">{{ a.description or '' }}</textarea>
+                <label for="edit-asgn-desc-{{ a.id }}" class="form-label fw-semibold small mb-1">Description</label>
+                <textarea id="edit-asgn-desc-{{ a.id }}" name="description" rows="2" maxlength="2000" class="form-control sf-input">{{ a.description or '' }}</textarea>
               </div>
               <div class="row g-3">
                 <div class="col-7">
-                  <label class="form-label fw-semibold small mb-1">Due date <span class="required-star">*</span></label>
-                  <input name="due_date" type="date" required value="{{ a.due_date }}" class="form-control sf-input">
+                  <label for="edit-asgn-due-{{ a.id }}" class="form-label fw-semibold small mb-1">Due date <span class="required-star">*</span></label>
+                  <input id="edit-asgn-due-{{ a.id }}" name="due_date" type="date" required value="{{ a.due_date }}" class="form-control sf-input">
                 </div>
                 <div class="col-5">
-                  <label class="form-label fw-semibold small mb-1">Time</label>
-                  <input name="due_time" type="time" value="{{ a.due_time }}" class="form-control sf-input">
+                  <label for="edit-asgn-time-{{ a.id }}" class="form-label fw-semibold small mb-1">Time</label>
+                  <input id="edit-asgn-time-{{ a.id }}" name="due_time" type="time" value="{{ a.due_time }}" class="form-control sf-input">
                 </div>
               </div>
               <div class="row g-3">
                 <div class="col-6">
-                  <label class="form-label fw-semibold small mb-1">Priority</label>
-                  <select name="priority" class="form-select sf-input">
+                  <label for="edit-asgn-priority-{{ a.id }}" class="form-label fw-semibold small mb-1">Priority</label>
+                  <select id="edit-asgn-priority-{{ a.id }}" name="priority" class="form-select sf-input">
                     {% for p in priorities %}
                       <option value="{{ p }}" {% if p == a.priority %}selected{% endif %}>{{ p }}</option>
                     {% endfor %}
                   </select>
                 </div>
                 <div class="col-6">
-                  <label class="form-label fw-semibold small mb-1">Status</label>
-                  <select name="status" class="form-select sf-input">
+                  <label for="edit-asgn-status-{{ a.id }}" class="form-label fw-semibold small mb-1">Status</label>
+                  <select id="edit-asgn-status-{{ a.id }}" name="status" class="form-select sf-input">
                     {% for st in statuses %}
                       <option value="{{ st }}" {% if st == a.status %}selected{% endif %}>{{ st }}</option>
                     {% endfor %}

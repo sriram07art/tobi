@@ -138,34 +138,34 @@
           </div>
           <div class="modal-body d-flex flex-column gap-3">
             <div>
-              <label class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
-              <select name="subject_id" class="form-select sf-input" required>
+              <label for="edit-exam-subject-{{ e.id }}" class="form-label fw-semibold small mb-1">Subject <span class="required-star">*</span></label>
+              <select id="edit-exam-subject-{{ e.id }}" name="subject_id" class="form-select sf-input" required>
                 {% for s in subjects %}
                   <option value="{{ s.id }}" {% if s.id == e.subject_id %}selected{% endif %}>{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
                 {% endfor %}
               </select>
             </div>
             <div>
-              <label class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
-              <input name="title" type="text" maxlength="120" required value="{{ e.title }}" class="form-control sf-input">
+              <label for="edit-exam-title-{{ e.id }}" class="form-label fw-semibold small mb-1">Title <span class="required-star">*</span></label>
+              <input id="edit-exam-title-{{ e.id }}" name="title" type="text" maxlength="120" required value="{{ e.title }}" class="form-control sf-input">
             </div>
             <div class="row g-3">
               <div class="col-7">
-                <label class="form-label fw-semibold small mb-1">Date <span class="required-star">*</span></label>
-                <input name="exam_date" type="date" required value="{{ e.exam_date }}" class="form-control sf-input">
+                <label for="edit-exam-date-{{ e.id }}" class="form-label fw-semibold small mb-1">Date <span class="required-star">*</span></label>
+                <input id="edit-exam-date-{{ e.id }}" name="exam_date" type="date" required value="{{ e.exam_date }}" class="form-control sf-input">
               </div>
               <div class="col-5">
-                <label class="form-label fw-semibold small mb-1">Time <span class="required-star">*</span></label>
-                <input name="exam_time" type="time" required value="{{ e.exam_time }}" class="form-control sf-input">
+                <label for="edit-exam-time-{{ e.id }}" class="form-label fw-semibold small mb-1">Time <span class="required-star">*</span></label>
+                <input id="edit-exam-time-{{ e.id }}" name="exam_time" type="time" required value="{{ e.exam_time }}" class="form-control sf-input">
               </div>
             </div>
             <div>
-              <label class="form-label fw-semibold small mb-1">Venue</label>
-              <input name="venue" type="text" maxlength="100" value="{{ e.venue or '' }}" placeholder="e.g. Hall B-12" class="form-control sf-input">
+              <label for="edit-exam-venue-{{ e.id }}" class="form-label fw-semibold small mb-1">Venue</label>
+              <input id="edit-exam-venue-{{ e.id }}" name="venue" type="text" maxlength="100" value="{{ e.venue or '' }}" placeholder="e.g. Hall B-12" class="form-control sf-input">
             </div>
             <div>
-              <label class="form-label fw-semibold small mb-1">Syllabus notes</label>
-              <textarea name="syllabus_notes" rows="3" maxlength="1000" class="form-control sf-input">{{ e.syllabus_notes or '' }}</textarea>
+              <label for="edit-exam-notes-{{ e.id }}" class="form-label fw-semibold small mb-1">Syllabus notes</label>
+              <textarea id="edit-exam-notes-{{ e.id }}" name="syllabus_notes" rows="3" maxlength="1000" class="form-control sf-input">{{ e.syllabus_notes or '' }}</textarea>
             </div>
           </div>
           <div class="modal-footer">
