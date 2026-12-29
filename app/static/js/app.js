@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const showing = input.type === "text";
       input.type = showing ? "password" : "text";
-      button.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      button.setAttribute("aria-label", "Toggle password visibility");
       button.setAttribute("aria-pressed", String(!showing));
 
       const icon = button.querySelector("i");
@@ -51,11 +51,42 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Clear local Focus Mode drafts on logout so shared browsers never leak notes across accounts.
+  document.querySelectorAll('form[action$="/logout"]').forEach((form) => {
+    form.addEventListener("submit", () => {
+      try {
+        Object.keys(localStorage).forEach((key) => {
+          if (key.startsWith("studyflow_focus_state_")) {
+            localStorage.removeItem(key);
+          }
+        });
+      } catch (_err) {
+        // Ignore storage restrictions.
+      }
+    });
+  });
+
   // Optional Light / Dark theme toggle (defaults to light theme).
   const THEME_KEY = "studyflow_theme";
-  const applyTheme = (theme) => {
+  const readThemeCookie = () => {
+    const match = document.cookie.match(/(?:^|;\s*)studyflow_theme=(dark|light)(?:;|$)/);
+    return match ? match[1] : null;
+  };
+  const writeThemeCookie = (theme) => {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `studyflow_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  };
+  const applyTheme = (theme, persist = false) => {
     const resolved = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", resolved);
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, resolved);
+      } catch (_err) {
+        // Ignore storage restrictions.
+      }
+      writeThemeCookie(resolved);
+    }
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       const isDark = resolved === "dark";
       btn.setAttribute("aria-pressed", String(isDark));
@@ -65,24 +96,27 @@ document.addEventListener("DOMContentLoaded", () => {
       if (moon) moon.classList.toggle("d-none", isDark);
       if (sun) sun.classList.toggle("d-none", !isDark);
     });
+    document.dispatchEvent(new CustomEvent("studyflow:themechange", { detail: { theme: resolved } }));
   };
 
   try {
-    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    const initial =
+      readThemeCookie() ||
+      localStorage.getItem(THEME_KEY) ||
+      document.documentElement.getAttribute("data-theme") ||
+      "light";
+    applyTheme(initial, false);
+    if (!readThemeCookie() && initial === "dark") {
+      writeThemeCookie("dark");
+    }
   } catch (_err) {
-    applyTheme("light");
+    applyTheme(document.documentElement.getAttribute("data-theme") || "light", false);
   }
 
   document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      const next = current === "dark" ? "light" : "dark";
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch (_err) {
-        // Ignore storage restrictions.
-      }
-      applyTheme(next);
+      applyTheme(current === "dark" ? "light" : "dark", true);
     });
   });
 });

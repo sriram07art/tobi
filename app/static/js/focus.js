@@ -3,12 +3,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const app = document.getElementById("focus-app");
   if (!app) return;
 
+  const userId = app.getAttribute("data-user-id") || "anon";
   const completeUrl = app.getAttribute("data-complete-url");
   const csrfToken = app.getAttribute("data-csrf-token") || "";
   const todayIso = app.getAttribute("data-today-iso") || "";
   const isViewingToday = app.getAttribute("data-is-today") === "true";
 
-  const STORAGE_KEY = "studyflow_focus_state_v1";
+  const LEGACY_STORAGE_KEY = "studyflow_focus_state_v1";
+  const STORAGE_KEY = `studyflow_focus_state_v2_${userId}`;
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch (_err) {
+    // Ignore storage restrictions.
+  }
   const SOUND_KEY = "studyflow_focus_sound";
   const RING_CIRCUMFERENCE = 2 * Math.PI * 112; // ~703.72 matching SVG r=112
   const BASE_TITLE = document.title;
@@ -308,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (session.completed_time) {
       const time = document.createElement("span");
       time.className = "sf-muted tabular-nums";
-      time.textContent = `· ${session.completed_time} UTC`;
+      time.textContent = `· ${session.completed_time}`;
       row2.appendChild(time);
     }
     info.appendChild(row2);

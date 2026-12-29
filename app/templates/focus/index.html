@@ -4,6 +4,7 @@
 
 {% block content %}
 <div id="focus-app"
+     data-user-id="{{ g.user.id }}"
      data-complete-url="{{ url_for('focus.complete_session') }}"
      data-csrf-token="{{ csrf_token() }}"
      data-today-iso="{{ today_iso }}"
@@ -233,7 +234,7 @@
                       </span>
                       <span class="sf-muted tabular-nums">{{ item.duration_minutes }} min</span>
                       {% if item.completed_time %}
-                        <span class="sf-muted tabular-nums">· {{ item.completed_time }} UTC</span>
+                        <span class="sf-muted tabular-nums">· {{ item.completed_time }}</span>
                       {% endif %}
                     </div>
                     {% if item.notes %}
@@ -278,5 +279,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/focus.js', v=1) }}"></script>
+<script src="{{ url_for('static', filename='js/focus.js', v=2) }}"></script>
 {% endblock %}

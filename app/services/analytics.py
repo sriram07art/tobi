@@ -242,24 +242,23 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
     # 7. Weekly progress summary (current Mon–Sun week)
     week_sessions = db.execute(
         """
-        SELECT start_at, end_at, status
+        SELECT subject_id, start_at, end_at, status
         FROM study_sessions
         WHERE user_id = ? AND start_at >= ? AND start_at <= ?;
         """,
         (user_id, week_start_dt, week_end_dt),
     ).fetchall()
-    weekly_study_hours = round(
-        float(
-            sum(
-                session_duration_hours(r["start_at"], r["end_at"])
-                for r in week_sessions
-                if r["status"] == "Completed"
-            )
-        ),
-        1,
-    )
+    logged_by_subject: dict[int, float] = {}
+    weekly_hours_raw = 0.0
+    sessions_completed = 0
+    for r in week_sessions:
+        if r["status"] == "Completed":
+            sessions_completed += 1
+            hrs = session_duration_hours(r["start_at"], r["end_at"])
+            weekly_hours_raw += hrs
+            logged_by_subject[r["subject_id"]] = logged_by_subject.get(r["subject_id"], 0.0) + hrs
+    weekly_study_hours = round(float(weekly_hours_raw), 1)
     sessions_total = len(week_sessions)
-    sessions_completed = sum(1 for r in week_sessions if r["status"] == "Completed")
 
     week_assignments = db.execute(
         """
@@ -289,16 +288,35 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
     completed_weekly_items = sessions_completed + asgn_done + task_done
     completion_rate = _completion_rate(completed_weekly_items, total_weekly_items)
 
-    target_row = db.execute(
-        "SELECT COALESCE(SUM(weekly_target_hours), 0) AS total_target FROM subjects WHERE user_id = ?;",
+    # Fetch subjects once to compute total count, weekly target sum, and chart breakdown.
+    subject_rows = db.execute(
+        "SELECT id, name, code, color, weekly_target_hours FROM subjects "
+        "WHERE user_id = ? ORDER BY name COLLATE NOCASE ASC;",
         (user_id,),
-    ).fetchone()
-    weekly_target_hours = round(float(target_row["total_target"] or 0), 1)
+    ).fetchall()
+    total_subjects = len(subject_rows)
+    weekly_target_hours = round(
+        float(sum(float(s["weekly_target_hours"] or 0.0) for s in subject_rows)), 1
+    )
+    subject_breakdown = []
+    for s in subject_rows:
+        logged = round(logged_by_subject.get(s["id"], 0.0), 1)
+        target = round(float(s["weekly_target_hours"] or 0.0), 1)
+        pct = round((logged / target) * 100) if target > 0 else 0
+        subject_breakdown.append(
+            {
+                "id": s["id"],
+                "name": s["name"],
+                "code": s["code"],
+                "color": s["color"],
+                "logged_hours": logged,
+                "target_hours": target,
+                "pct": pct,
+                "bar_pct": min(pct, 100),
+            }
+        )
 
     # 8. Overall KPI totals for the dashboard stat cards (all real SQL counts)
-    total_subjects = db.execute(
-        "SELECT COUNT(*) FROM subjects WHERE user_id = ?;", (user_id,)
-    ).fetchone()[0]
     asgn_totals = db.execute(
         """
         SELECT COUNT(*) AS total,
@@ -323,9 +341,6 @@ def get_dashboard_data(db, user_id: int, now: datetime | None = None) -> dict:
     done_tasks_all = task_totals["done"] or 0
     pending_tasks = (total_assignments - done_assignments) + (total_tasks_all - done_tasks_all)
     completed_tasks = done_assignments + done_tasks_all
-
-    # Reuse weekly subject breakdown calculation for the dashboard subject chart.
-    subject_breakdown = get_progress_data(db, user_id, selected_date=today, now=now)["subject_breakdown"]
 
     has_any_subjects = total_subjects > 0
 

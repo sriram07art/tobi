@@ -337,10 +337,15 @@ def test_delete_user_cascades_all_child_tables(conn: sqlite3.Connection):
         "VALUES (?, ?, 'Pack calculator', '2027-01-20');",
         (uid, sid),
     )
+    conn.execute(
+        "INSERT INTO focus_sessions (user_id, subject_id, mode, duration_minutes, completed_date) "
+        "VALUES (?, ?, 'focus', 25, '2027-01-20');",
+        (uid, sid),
+    )
     conn.commit()
 
     conn.execute("DELETE FROM users WHERE id = ?;", (uid,))
     conn.commit()
 
-    for table in ("users", "subjects", "study_sessions", "assignments", "exams", "tasks"):
+    for table in ("users", "subjects", "study_sessions", "assignments", "exams", "tasks", "focus_sessions"):
         assert conn.execute(f"SELECT COUNT(*) FROM {table};").fetchone()[0] == 0

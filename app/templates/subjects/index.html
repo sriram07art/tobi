@@ -113,7 +113,7 @@
                 <div class="d-flex flex-wrap gap-2">
                   {% for hex, label in subject_colors %}
                     <label title="{{ label }}">
-                      <input type="radio" name="color" value="{{ hex }}" class="visually-hidden" {% if s.color|upper == hex|upper %}checked{% endif %}>
+                      <input type="radio" name="color" value="{{ hex }}" aria-label="{{ label }}" class="visually-hidden" {% if s.color|upper == hex|upper %}checked{% endif %}>
                       <span class="sf-swatch" style="background-color: {{ hex }};"></span>
                     </label>
                   {% endfor %}
@@ -208,7 +208,7 @@
           <div class="d-flex flex-wrap gap-2">
             {% for hex, label in subject_colors %}
               <label title="{{ label }}">
-                <input type="radio" name="color" value="{{ hex }}" class="visually-hidden" {% if hex == default_color %}checked{% endif %}>
+                <input type="radio" name="color" value="{{ hex }}" aria-label="{{ label }}" class="visually-hidden" {% if hex == default_color %}checked{% endif %}>
                 <span class="sf-swatch" style="background-color: {{ hex }};"></span>
               </label>
             {% endfor %}

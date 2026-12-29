@@ -27,7 +27,7 @@
       </div>
     </a>
 
-    <nav class="d-flex flex-column gap-1 flex-grow-1">
+    <nav class="d-flex flex-column gap-1 flex-grow-1" aria-label="Main navigation">
       <div class="sf-sidebar-section-label">Overview</div>
       <a href="{{ url_for('dashboard.index') }}"
          class="sf-nav-link {% if active_page == 'dashboard' %}active{% endif %}">
@@ -97,14 +97,14 @@
   <!-- Right column: sticky top bar + main content -->
   <div class="sf-content-wrap">
     <header class="sf-topbar">
-      <div class="d-flex align-items-center gap-2 min-w-0">
-        <a href="{{ url_for('dashboard.index') }}" class="d-lg-none d-inline-flex align-items-center gap-2 text-decoration-none text-dark">
+      <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1" style="flex: 1 1 0;">
+        <a href="{{ url_for('dashboard.index') }}" class="d-lg-none d-inline-flex align-items-center gap-2 text-decoration-none text-dark flex-shrink-0" aria-label="StudyFlow Dashboard">
           <span class="sf-brand-mark" style="width: 34px; height: 34px; border-radius: 10px;">
             {{ icon('graduation-cap', 18) }}
           </span>
         </a>
         <div class="min-w-0">
-          <div class="fw-bold text-truncate lh-sm" style="font-size: 0.98rem;">
+          <div class="fw-bold text-truncate lh-sm sf-topbar-title">
             {{ page_titles.get(active_page, config.APP_NAME) }}
           </div>
           <div class="sf-muted d-none d-sm-block text-truncate" style="font-size: 0.75rem;">
@@ -113,7 +113,7 @@
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
         <button type="button" class="btn-sf-icon sf-theme-toggle" data-theme-toggle
                 aria-label="Toggle dark mode" aria-pressed="false" title="Toggle light/dark theme">
           <span class="sf-theme-icon-moon">{{ icon('moon', 17) }}</span>
@@ -121,8 +121,8 @@
         </button>
 
         <div class="dropdown">
-          <button type="button" class="btn btn-sf-outline btn-sm dropdown-toggle" style="min-height: 38px; padding: 0 0.9rem;"
-                  data-bs-toggle="dropdown" aria-expanded="false">
+          <button type="button" class="btn btn-sf-outline btn-sm dropdown-toggle" style="min-height: 38px; padding: 0 0.75rem;"
+                  data-bs-toggle="dropdown" aria-expanded="false" aria-label="Quick add">
             {{ icon('plus', 15) }} <span class="d-none d-sm-inline">Quick add</span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow border mt-2 p-1" style="min-width: 210px;">
@@ -175,7 +175,7 @@
       {{ icon('calendar', 19) }}<span>Planner</span>
     </a>
     <a href="{{ url_for('assignments.index') }}" class="sf-bottom-link {% if active_page == 'assignments' %}active{% endif %}">
-      {{ icon('clipboard-check', 19) }}<span>Tasks</span>
+      {{ icon('clipboard-check', 19) }}<span>Assign.</span>
     </a>
     <a href="{{ url_for('exams.index') }}" class="sf-bottom-link {% if active_page == 'exams' %}active{% endif %}">
       {{ icon('file-text', 19) }}<span>Exams</span>

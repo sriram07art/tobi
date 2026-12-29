@@ -1,106 +1,115 @@
 # Deployment Guide — StudyFlow (Student Study Planner)
 
-This guide covers environment configuration, choosing a host that **preserves your SQLite file across restarts and redeploys**, step-by-step setup, backups, and troubleshooting.
+This beginner-friendly guide explains how to deploy **StudyFlow** from GitHub (`sriram07art/tobi`, branch `main`) as a live HTTPS website while **keeping your SQLite database safe across restarts and redeploys**.
 
 ---
 
 ## 1. Environment Variables Checklist
 
-Copy `.env.example` to `.env` locally (never commit `.env`), or configure these in your hosting dashboard:
+Never commit a real `.env` file or secret key to GitHub. Set these variables in your hosting dashboard (**Variables** tab on Railway):
 
-| Variable | Local Development | Production | Notes |
+| Variable | Local Development | Production (Railway) | Purpose |
 |---|---|---|---|
-| `FLASK_ENV` | `development` | `production` | Turns `DEBUG` **off** and requires a strong `SECRET_KEY`. |
-| `SECRET_KEY` | dev fallback allowed | **Required** random 64-char hex | Generate via `python3 -c "import secrets; print(secrets.token_hex(32))"`. |
-| `DATABASE_PATH` | `instance/studyflow.db` | Persistent disk path (e.g. `/var/data/studyflow.db`) | Must live on **persistent storage**, not ephemeral container disk. |
+| `FLASK_ENV` | `development` | `production` | Turns `DEBUG` **off** and enforces strict production settings. |
+| `SECRET_KEY` | dev fallback allowed | **Required** random 64-char hex | Signs session cookies & CSRF tokens. Generate with `python3 -c "import secrets; print(secrets.token_hex(32))"`. |
+| `DATABASE_PATH` | `instance/studyflow.db` | `/var/data/studyflow.db` | Must point inside your **mounted persistent volume** so student data survives restarts and redeploys. |
 | `SESSION_COOKIE_SECURE` | `false` | `true` | Sends cookies over HTTPS only and enables HSTS. |
-| `PORT` | `5000` | Set by host | Read automatically by `gunicorn.conf.py`. |
+| `GUNICORN_WORKERS` | — | `1` | Keeps memory low and avoids SQLite write locks on a small server. |
+| `GUNICORN_THREADS` | — | `4` | Handles multiple concurrent student requests smoothly with 1 worker. |
+| `PORT` | `5000` | *(injected automatically by Railway)* | Read automatically by `gunicorn.conf.py`. |
 
 ---
 
-## 2. Hosting Comparison (Checked December 2026)
+## 2. Hosting Comparison (Verified December 2026)
 
-> **Important:** Hosting prices and free-tier limits change often. Always re-verify on the provider’s official pricing page before subscribing.
+> **Note:** Cloud pricing and free tiers change periodically. Re-check the official pricing page before upgrading.
 
-| Host | Entry Plan (Dec 2026) | SQLite Persists Across Restarts & Redeploys? | Beginner Ease | Trade-offs |
+| Host | Free Tier (Dec 2026) | Card Required? | SQLite Persists Across Restarts & Redeploys? | Best Use |
 |---|---|---|---|---|
-| **[PythonAnywhere](https://www.pythonanywhere.com/pricing/)** *(Recommended for free college demo)* | **Beginner `$0/mo`** (100 CPU-sec/day, 1 web app, free HTTPS) · Developer `$10/mo` (`$100/yr`) | **Yes** — persistent home filesystem on all plans (including free) | Easiest for Python/Flask beginners (built-in console & WSGI UI) | Uses PythonAnywhere’s WSGI server rather than Gunicorn; no MySQL on new free accounts (SQLite works on all accounts); manual `git pull` + reload. |
-| **[Railway](https://railway.com/pricing)** *(Best Git-push Gunicorn option)* | Free `$0` · **Hobby `$5/mo`** (includes `$5` usage credit) + Volumes `$0.15/GB/mo` | **Yes** — attach a persistent Volume (e.g. mounted at `/var/data`) | Easy GitHub push deploy | Metered CPU/RAM/volume billing above `$5` credit; requires card for Hobby. |
-| **[Render](https://render.com/pricing)** | Free `$0` (**no persistent disk!**) · Paid Web Service **`$7/mo`** (512 MB) + Disk `$0.25/GB/mo` | **Free: NO** (SQLite wiped on restart/redeploy) · **Paid + Disk: YES** | Easy GitHub push deploy | Must pay for both web service and disk to keep SQLite data; zero-downtime deploys disabled when a disk is attached. |
-| **[Fly.io](https://fly.io/pricing/)** | Free personal plan (`$5/mo` usage credit, added Nov 2026) · Pay-as-you-go + Volumes `$0.15/GB/mo` | **Yes** — mount persistent NVMe Volume | Moderate (requires CLI + Dockerfile) | More setup steps than PythonAnywhere/Railway for first-time deployers. |
-
-**Recommendation:**
-- For a **\$0 college project submission / viva**: **PythonAnywhere Beginner** keeps SQLite files safely across reloads and includes free HTTPS.
-- For a **Git-push Gunicorn production setup** with persistent SQLite: **Railway Hobby** (`$5/mo`) with a Volume mounted at `/var/data` (or **Render Paid** + Persistent Disk).
+| **[Railway](https://docs.railway.com/pricing/free-plan)** *(Recommended)* | **Free `$0/mo`** (`$5/mo` recurring usage credit, sleeps after 5–10 min idle, wakes on next request) · Hobby `$5/mo` always-on | **No** (for Free) | **Yes** — Free includes **1 persistent volume (`0.5 GB`)** | Easiest GitHub → Gunicorn HTTPS deploy with persistent SQLite. |
+| **[PythonAnywhere](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/)** | **Free `$0/mo`** (100 CPU-sec/day, `512 MiB` disk, 1 web app, 1 worker, **1-month expiry**) | **No** | **Yes** — persistent home filesystem | Simple browser-console WSGI hosting (manual monthly renewal click; no MySQL/scheduled task on free accounts created after Jan 2026). |
+| **[Fly.io](https://fly.io/changelog/introducing-the-free-plan/)** | `$5/mo` usage credit with card (`$1` / 7 days without card) | Yes (for ongoing free) | **Yes** — persistent NVMe volumes (`$0.15/GB/mo`) | Needs a `Dockerfile`, `fly.toml`, and CLI. |
+| **[Render](https://render.com/docs/free)** | Free `$0/mo` web service | No | **NO** — ephemeral filesystem wipes SQLite on restart/redeploy | Only safe for SQLite on **Paid + Persistent Disk** plans. |
 
 ---
 
-## 3. Option A — Deploy on PythonAnywhere (Free, Persistent SQLite)
+## 3. Recommended: Step-by-Step Deployment on Railway
+
+Railway automatically reads:
+- **`.python-version`** (`3.12`) for the Python runtime
+- **`requirements.txt`** to install Flask, Flask-WTF, Gunicorn, etc.
+- **`Procfile`** (`web: gunicorn -c gunicorn.conf.py "run:app"`) to start the production server
+- **`gunicorn.conf.py`** to bind `0.0.0.0:$PORT` and stream logs cleanly
+
+### Step 1 — Confirm GitHub Is Up to Date
+Make sure `sriram07art/tobi` (`main`) has the latest commits (including Focus Mode and this guide) and contains **no** `.env`, `instance/*.db`, or `logs/` files.
+
+### Step 2 — Create Your Railway Project
+1. Go to <https://railway.com> and sign in with **GitHub** (no credit card needed for the Free plan).
+2. Click **New Project** → **Deploy from GitHub repo**.
+3. Select **`sriram07art/tobi`** (branch `main`).
+4. Wait for Railway to detect Python and create the service card.
+
+### Step 3 — Attach Persistent Storage (CRITICAL for SQLite!)
+> Do **this before** adding real users, otherwise data will live on the temporary container disk and be erased on redeploy.
+
+1. Click your **StudyFlow service card** on the Railway canvas.
+2. Open **Settings** → **Volumes** (or right-click canvas → **Volume** and attach it to your service).
+3. Set **Mount Path** to:
+   ```text
+   /var/data
+   ```
+4. Save the volume.
+
+### Step 4 — Set Environment Variables
+1. On your service card, click the **Variables** tab.
+2. Generate a strong secret key locally (never share it publicly):
+   ```bash
+   python3 -c "import secrets; print(secrets.token_hex(32))"
+   ```
+3. Add these variables:
+   - `FLASK_ENV` = `production`
+   - `SECRET_KEY` = *(paste the 64-character hex string you generated)*
+   - `DATABASE_PATH` = `/var/data/studyflow.db`
+   - `SESSION_COOKIE_SECURE` = `true`
+   - `GUNICORN_WORKERS` = `1`
+   - `GUNICORN_THREADS` = `4`
+4. Optional health check: Under **Settings** → **Deploy** → **Healthcheck Path**, enter `/health`.
+
+### Step 5 — Generate Your Public HTTPS URL
+1. Go to **Settings** → **Networking** → **Public Networking**.
+2. Click **Generate Domain**.
+3. Railway gives you a free HTTPS URL like `https://<your-app>.up.railway.app`.
+
+### Step 6 — Redeploy & Verify Health
+1. Click **Deploy** (if not already triggered automatically after variable/volume changes).
+2. Open **Deploy Logs** — confirm you see Gunicorn listening on `0.0.0.0:<PORT>` with no `RuntimeError` or permission errors.
+3. Open `https://<your-app>.up.railway.app/health`. Expected JSON:
+   ```json
+   {"database": "sqlite", "foreign_keys": true, "status": "ok", "tables": 7}
+   ```
+   *(StudyFlow automatically creates all 7 tables and 14 indexes on `/var/data/studyflow.db` on first startup.)*
+
+### Step 7 — Test Real Data Persistence
+1. Register a test student on your live URL.
+2. Add 1 subject and complete 1 Focus Mode session or task.
+3. In Railway, **Restart** (or **Redeploy**) the service.
+4. Refresh and log back in — confirm your test subject and session are **still there**.
+
+> **Note about migrating local data:** Your local `instance/studyflow.db` is intentionally kept out of GitHub for privacy. New live users register cleanly on the deployed site.
+
+---
+
+## 4. Alternative: Free Deployment on PythonAnywhere
 
 1. Create a free account at <https://www.pythonanywhere.com>.
-2. Open a **Bash console** and clone your repo:
-   ```bash
-   git clone https://github.com/<your-username>/<your-repo>.git studyflow
-   cd studyflow
-   python3.12 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-3. Create `.env` (generate your own key!):
-   ```bash
-   cp .env.example .env
-   python3 -c "import secrets; print(secrets.token_hex(32))"
-   nano .env
-   ```
-   Set:
-   ```ini
-   FLASK_ENV=production
-   SECRET_KEY=<paste-generated-hex>
-   DATABASE_PATH=/home/<your-username>/studyflow/instance/studyflow.db
-   SESSION_COOKIE_SECURE=true
-   ```
-4. Initialize the SQLite database (with foreign keys enabled):
-   ```bash
-   python init_db.py
-   ```
-5. In the **Web** tab → **Add a new web app** → **Manual configuration** → **Python 3.12**.
-6. Set **Virtualenv** to `/home/<your-username>/studyflow/.venv`.
-7. Open the **WSGI configuration file** and replace its contents with:
-   ```python
-   import sys
-   from pathlib import Path
-   from dotenv import load_dotenv
-
-   project_root = Path("/home/<your-username>/studyflow")
-   sys.path.insert(0, str(project_root))
-   load_dotenv(project_root / ".env")
-
-   from app import create_app
-   application = create_app("production")
-   ```
-8. Click **Reload** on the Web tab and open `https://<your-username>.pythonanywhere.com/health`.
-   Expected JSON:
-   ```json
-   {"database": "sqlite", "foreign_keys": true, "status": "ok", "tables": 6}
-   ```
-
----
-
-## 4. Option B — Deploy with Gunicorn on Railway or Render (Persistent Volume)
-
-1. Push the repository to GitHub (confirm `.env` and `instance/*.db` are **not** committed).
-2. Create a new Web Service from the repo:
-   - **Build command:** `pip install -r requirements.txt`
-   - **Start command:** `gunicorn -c gunicorn.conf.py "run:app"` (also in `Procfile`)
-   - **Health check path:** `/health`
-3. Attach a **Persistent Volume / Disk** mounted at **`/var/data`**.
-4. Set environment variables:
-   - `FLASK_ENV=production`
-   - `SECRET_KEY=<output of python3 -c "import secrets; print(secrets.token_hex(32))">`
-   - `DATABASE_PATH=/var/data/studyflow.db`
-   - `SESSION_COOKIE_SECURE=true`
-5. Deploy! `create_app()` automatically runs idempotent `init_schema()` on startup, creating `/var/data/studyflow.db` on the mounted disk if it doesn't exist yet.
-6. Verify persistence (`TC-09`): register a test student, add a subject, **restart/redeploy** the service, and confirm the subject is still present.
+2. Open a **Bash console**, clone `sriram07art/tobi`, create a Python 3.12 virtualenv, and run `pip install -r requirements.txt`.
+3. Create `.env` with `FLASK_ENV=production`, a generated `SECRET_KEY`, `DATABASE_PATH=/home/<your-username>/studyflow/instance/studyflow.db`, and `SESSION_COOKIE_SECURE=true`.
+4. Run `python init_db.py`.
+5. On the **Web** tab → **Add a new web app** → **Manual configuration** → **Python 3.12** → set Virtualenv path.
+6. Point the WSGI configuration file to `from app import create_app; application = create_app("production")` (loading `.env` first with `dotenv`).
+7. Click **Reload** and open `https://<your-username>.pythonanywhere.com/health` — expect `"tables": 7` and `"foreign_keys": true`.
+8. Remember to renew free PythonAnywhere web apps before their **1-month expiry** notice.
 
 ---
 
@@ -109,21 +118,20 @@ Copy `.env.example` to `.env` locally (never commit `.env`), or configure these 
 Never copy a live WAL-mode SQLite file with plain `cp` while requests are running. Use the included safe online backup script:
 
 ```bash
-python3 scripts/backup_db.py --dest backups --keep 14
+python3 scripts/backup_db.py --db /var/data/studyflow.db --dest /var/data/backups --keep 14
 ```
 
-- Uses SQLite’s `.backup()` API and immediately runs `PRAGMA integrity_check;`.
-- Keeps the newest 14 backups automatically.
-- On PythonAnywhere, add it under the **Tasks** tab to run daily.
+- Uses SQLite's `.backup()` API and verifies `PRAGMA integrity_check;`.
+- Keeps the newest 14 backups so your `0.5 GB` volume does not fill up.
 
-**Restore from backup:**
-1. Stop the web app / reload pause.
-2. Replace the active DB file with the verified backup:
+**Restore from a backup:**
+1. Pause / stop the web service temporarily.
+2. Replace the DB file and remove stale WAL/SHM sidecar files:
    ```bash
-   cp backups/studyflow_backup_YYYYMMDD_HHMMSS.db /path/to/studyflow.db
-   rm -f /path/to/studyflow.db-wal /path/to/studyflow.db-shm
+   cp /var/data/backups/studyflow_backup_YYYYMMDD_HHMMSS.db /var/data/studyflow.db
+   rm -f /var/data/studyflow.db-wal /var/data/studyflow.db-shm
    ```
-3. Start / reload the web app and check `/health`.
+3. Start the service again and verify `/health`.
 
 ---
 
@@ -131,9 +139,11 @@ python3 scripts/backup_db.py --dest backups --keep 14
 
 | Symptom | Likely Cause | Fix |
 |---|---|---|
-| `RuntimeError: SECRET_KEY environment variable must be set...` | Running with `FLASK_ENV=production` and missing/placeholder `SECRET_KEY` | Generate a 64-char hex secret and set `SECRET_KEY` in `.env` or host env vars. |
-| Logged out immediately after login | `SESSION_COOKIE_SECURE=true` while testing over plain `http://` | Set `SESSION_COOKIE_SECURE=false` locally; keep `true` on HTTPS production. |
-| Data disappears after restart/redeploy | SQLite stored on ephemeral disk (e.g. Render Free) | Mount a persistent disk / use PythonAnywhere and point `DATABASE_PATH` to it. |
-| `sqlite3.OperationalError: database is locked` | Too many concurrent writers or high worker count | Keep `GUNICORN_WORKERS=1` or `2`; verify `journal_mode = WAL` and `busy_timeout = 5000`. |
-| `"Form session expired"` on POST | Stale tab, missing CSRF token, or `SECRET_KEY` changed across workers | Refresh the form and ensure every Gunicorn worker shares the exact same `SECRET_KEY`. |
-| Charts blank on `/progress` | CDN blocked or JS error | Exact-data HTML tables below the charts stay readable; check DevTools Network/Console for `cdn.jsdelivr.net`. |
+| `RuntimeError: SECRET_KEY environment variable must be set...` | `FLASK_ENV=production` without a real `SECRET_KEY` | Generate a 64-char hex secret and save it in **Variables**. |
+| `sqlite3.OperationalError: attempt to write a readonly database` or `unable to open database file` | Mounted volume path mismatch or directory permissions | Confirm Volume Mount Path is `/var/data` (no trailing space) and `DATABASE_PATH=/var/data/studyflow.db`. If running non-root, check Railway's volume write access docs (`RAILWAY_RUN_UID=0`). |
+| Logged out immediately after logging in | `SESSION_COOKIE_SECURE=true` over plain `http://` | Always open your live site via `https://` (`*.up.railway.app`). |
+| Data resets after redeploy | `DATABASE_PATH` is not inside `/var/data` | Set `DATABASE_PATH=/var/data/studyflow.db` and verify `/var/data` is mounted as a persistent Volume. |
+| `sqlite3.OperationalError: database is locked` | Too many concurrent writers | Keep `GUNICORN_WORKERS=1` and `GUNICORN_THREADS=4`. |
+| `"Form session expired"` on POST | Stale tab, or `SECRET_KEY` changed between deploys | Refresh the page and keep a single fixed `SECRET_KEY`. |
+| App takes ~3–5 seconds to wake up | Normal Railway Free sleep after 5–10 min idle | Data is safe on the volume; upgrade to Hobby (`$5/mo`) only if you want always-on responses. |
+| Charts blank on `/progress` | CDN blocked in browser | Exact-data HTML tables below both charts remain readable; check DevTools Network tab for `cdn.jsdelivr.net`. |

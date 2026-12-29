@@ -4,7 +4,7 @@ Saves completed study and break sessions in SQLite (`focus_sessions`),
 scoped strictly to the logged-in student (`g.user["id"]`).
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 
@@ -40,12 +40,12 @@ def format_duration_minutes(minutes: int) -> str:
 
 
 def _format_completed_time(utc_iso: str | None) -> str:
-    """Convert stored UTC ISO timestamp into a short readable HH:MM time."""
+    """Convert stored UTC ISO timestamp into local server HH:MM time."""
     if not utc_iso:
         return ""
     try:
-        dt = datetime.strptime(utc_iso[:19], "%Y-%m-%dT%H:%M:%S")
-        return dt.strftime("%H:%M")
+        dt_utc = datetime.strptime(utc_iso[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        return dt_utc.astimezone().strftime("%H:%M")
     except ValueError:
         return utc_iso[11:16] if len(utc_iso) >= 16 else ""
 

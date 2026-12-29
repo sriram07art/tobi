@@ -63,8 +63,8 @@
             {% for sess in day.sessions %}
               <article class="sf-session-chip {% if sess.status == 'Completed' %}is-completed{% endif %}"
                        style="border-left: 3px solid {{ sess.subject_color }};">
-                <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                  <span class="small fw-bold tabular-nums" style="color: {{ sess.subject_color }}; font-size: 0.78rem;">
+                <div class="d-flex align-items-start justify-content-between gap-1 mb-1">
+                  <span class="small fw-bold tabular-nums text-nowrap" style="color: {{ sess.subject_color }}; font-size: 0.72rem;">
                     {{ sess.start_time }}–{{ sess.end_time }}
                   </span>
                   <form method="post" action="{{ url_for('planner.toggle_session', session_id=sess.id) }}" class="m-0">
