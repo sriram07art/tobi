@@ -115,23 +115,76 @@ Make sure `sriram07art/tobi` (`main`) has the latest commits (including Focus Mo
 
 ## 5. Database Backup & Restore
 
-Never copy a live WAL-mode SQLite file with plain `cp` while requests are running. Use the included safe online backup script:
+Never copy a live WAL-mode SQLite file with plain `cp` while requests are running — that can miss committed data still sitting in `-wal` or produce a corrupted file. Use the included safe online backup script:
 
 ```bash
 python3 scripts/backup_db.py --db /var/data/studyflow.db --dest /var/data/backups --keep 14
 ```
 
-- Uses SQLite's `.backup()` API and verifies `PRAGMA integrity_check;`.
-- Keeps the newest 14 backups so your `0.5 GB` volume does not fill up.
+What the script guarantees:
+- Opens the live database in **read-only URI mode** (`?mode=ro`) so it never modifies production data.
+- Uses SQLite's online `.backup()` API into a temporary file on the same mount.
+- Verifies **both** `PRAGMA integrity_check;` and `PRAGMA foreign_key_check;` before atomically moving the file into place.
+- Applies restrictive `0600` permissions, removes incomplete temp files on any failure, and uses collision-resistant UTC microsecond filenames (`studyflow_backup_YYYYMMDD_HHMMSS_ffffffZ.db`).
+- Keeps the newest `14` backups deterministically (by filename) so the `0.5 GB` volume does not fill up. Local `backups/` files are ignored by `.gitignore` so user data cannot be accidentally committed.
 
-**Restore from a backup:**
-1. Pause / stop the web service temporarily.
-2. Replace the DB file and remove stale WAL/SHM sidecar files:
+### Important: Same-Volume Backups vs. Off-Volume Backups
+
+> **Warning:** Storing backups in `/var/data/backups` places them on the **same Railway volume** as `/var/data/studyflow.db`. Same-volume backups help recover from accidental row deletions or bad app updates, **NOT** from volume deletion, disk corruption, or account loss.
+
+Periodically download an **off-volume copy** to your own secure computer or encrypted storage:
+1. Open a terminal connected to your Railway project via the [Railway CLI](https://docs.railway.com/guides/cli):
    ```bash
-   cp /var/data/backups/studyflow_backup_YYYYMMDD_HHMMSS.db /var/data/studyflow.db
-   rm -f /var/data/studyflow.db-wal /var/data/studyflow.db-shm
+   railway ssh -- "cat /var/data/backups/<backup-filename>.db" > ./<backup-filename>.db
    ```
-3. Start the service again and verify `/health`.
+   *(Or copy the verified backup out through your hosting console / SFTP if using a VPS or PythonAnywhere.)*
+2. Store off-volume backups privately (they contain student accounts and hashed passwords) — **never** commit them to GitHub.
+
+### Safe Restore Procedure
+
+Follow these steps in order — **never overwrite a live, running database**:
+
+1. **Stop / pause the web service** (or scale replicas to `0`) so Gunicorn closes all SQLite connections cleanly.
+2. **Verify the backup file BEFORE touching the live database** (must print `ok` and zero foreign-key rows):
+   ```bash
+   BACKUP="/var/data/backups/studyflow_backup_YYYYMMDD_HHMMSS_ffffffZ.db"
+   test -f "$BACKUP"
+   python3 -c "import sqlite3, sys; c = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True); ic = c.execute('PRAGMA integrity_check;').fetchone()[0]; fk = c.execute('PRAGMA foreign_key_check;').fetchall(); c.close(); print('integrity:', ic, 'fk_errors:', len(fk)); sys.exit(0 if ic == 'ok' and not fk else 1)" "$BACKUP"
+   ```
+3. **Preserve a rollback copy** of the existing live database (and its `-wal`/`-shm` sidecars if present) while the service is stopped:
+   ```bash
+   ROLLBACK="/var/data/studyflow.rollback_$(date -u +%Y%m%d_%H%M%SZ).db"
+   cp -p /var/data/studyflow.db "$ROLLBACK"
+   [ -f /var/data/studyflow.db-wal ] && cp -p /var/data/studyflow.db-wal "${ROLLBACK}-wal" || true
+   [ -f /var/data/studyflow.db-shm ] && cp -p /var/data/studyflow.db-shm "${ROLLBACK}-shm" || true
+   ```
+4. **Replace the database and clear stale WAL/SHM sidecar files** (old sidecars must never be replayed onto a restored database):
+   ```bash
+   cp "$BACKUP" /var/data/studyflow.db.restore_tmp
+   chmod 600 /var/data/studyflow.db.restore_tmp
+   rm -f /var/data/studyflow.db-wal /var/data/studyflow.db-shm
+   mv -f /var/data/studyflow.db.restore_tmp /var/data/studyflow.db
+   ```
+5. **Verify ownership & permissions** match the user running Gunicorn (e.g., `ls -la /var/data/studyflow.db` — if running non-root, ensure the app UID owns the file and has read/write access; avoid leaving stale `-wal`/`-shm` files).
+6. **Restart the service.**
+7. **Verify `/health` immediately** at `https://<your-app>.up.railway.app/health`:
+   ```json
+   {"database": "sqlite", "foreign_keys": true, "status": "ok", "tables": 7}
+   ```
+   Confirm you can log in and view expected records before deleting `"$ROLLBACK"`.
+
+### Rollback Procedure (If Restoration Fails)
+
+1. Stop the web service again.
+2. Restore the saved rollback copy and its sidecar files:
+   ```bash
+   rm -f /var/data/studyflow.db-wal /var/data/studyflow.db-shm
+   cp -p "$ROLLBACK" /var/data/studyflow.db
+   [ -f "${ROLLBACK}-wal" ] && cp -p "${ROLLBACK}-wal" /var/data/studyflow.db-wal || true
+   [ -f "${ROLLBACK}-shm" ] && cp -p "${ROLLBACK}-shm" /var/data/studyflow.db-shm || true
+   chmod 600 /var/data/studyflow.db
+   ```
+3. Restart the service and confirm `/health` returns `"status": "ok"`, `"foreign_keys": true`, and `"tables": 7`.
 
 ---
 

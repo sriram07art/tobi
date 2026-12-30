@@ -14,11 +14,14 @@ env/
 .env.*
 !.env.example
 
-# SQLite runtime database files
+# SQLite runtime database files and local backups
 instance/*.db
 instance/*.db-journal
 instance/*.db-wal
 instance/*.db-shm
+backups/
+studyflow_backup_*.db
+*.db.tmp
 *.sqlite3
 
 # Logs
