@@ -125,6 +125,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (moon) moon.classList.toggle("d-none", isDark);
       if (sun) sun.classList.toggle("d-none", !isDark);
     });
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", resolved === "dark" ? "#0F172A" : "#8B5CF6");
+    }
     document.dispatchEvent(new CustomEvent("studyflow:themechange", { detail: { theme: resolved } }));
   };
 
@@ -149,3 +153,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// Register the root-scoped Service Worker for Android/Chrome PWA installability.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+      // Ignore registration failures on unsupported/insecure contexts.
+    });
+  });
+}

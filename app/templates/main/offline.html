@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Offline — {{ config.APP_NAME }}{% endblock %}
+
+{% block head_extra %}
+<style>
+  .sf-offline-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(ellipse at top right, rgba(139, 92, 246, 0.14), transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(6, 182, 212, 0.12), transparent 50%),
+                var(--sf-bg, #F8FAFC);
+  }
+  .sf-offline-wrap {
+    width: 100%;
+    max-width: 440px;
+  }
+  .sf-offline-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    color: var(--sf-text, #0F172A);
+  }
+  .sf-offline-card {
+    background: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E2E8F0);
+    border-radius: 20px;
+    padding: 2.25rem 1.75rem;
+    text-align: center;
+    box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+  }
+  .sf-offline-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    margin: 0 auto 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+    color: #FFFFFF;
+  }
+  .sf-offline-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7C3AED;
+    margin: 0 0 0.5rem;
+  }
+  .sf-offline-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 0.65rem;
+    color: var(--sf-text, #0F172A);
+  }
+  .sf-offline-text {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--sf-text-muted, #64748B);
+    margin: 0 0 1.5rem;
+  }
+  .sf-offline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+  .sf-offline-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 1.35rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+    color: #FFFFFF;
+  }
+  .sf-offline-hint {
+    margin: 1.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--sf-text-muted, #64748B);
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<main class="sf-offline-shell">
+  <div class="sf-offline-wrap">
+    <div class="sf-offline-brand">
+      <div class="sf-brand-mark" style="width: 36px; height: 36px; border-radius: 10px;">
+        {{ icon('graduation-cap', 18) }}
+      </div>
+      <span>{{ config.APP_NAME }}</span>
+    </div>
+
+    <div class="sf-offline-card">
+      <div class="sf-offline-badge">
+        {{ icon('alert-triangle', 28) }}
+      </div>
+      <p class="sf-offline-eyebrow">No Connection</p>
+      <h1 class="sf-offline-title">You’re currently offline</h1>
+      <p class="sf-offline-text">
+        StudyFlow needs an internet connection to load your live study schedule, assignments, and progress.
+        For your privacy, account data is not stored offline.
+      </p>
+      <div class="sf-offline-actions">
+        <a href="{{ url_for('main.index') }}" class="sf-offline-btn">
+          Try again
+        </a>
+      </div>
+      <p class="sf-offline-hint">Reconnect to Wi-Fi or mobile data, then tap Try again.</p>
+    </div>
+  </div>
+</main>
+{% endblock %}

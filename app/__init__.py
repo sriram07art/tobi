@@ -140,14 +140,25 @@ def _register_security_headers(app: Flask) -> None:
             response.headers.setdefault(
                 "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
             )
-        # Cache static assets (CSS/JS) in production/testing; keep dev fresh for instant UI edits.
-        if response.mimetype in ("text/css", "application/javascript", "text/javascript"):
+        from flask import request
+
+        # Service worker must never be cached aggressively so updates ship promptly.
+        if request.path == "/sw.js":
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+        # Cache static assets (CSS/JS/PNG) in production/testing; keep dev fresh for instant UI edits.
+        elif response.mimetype in ("text/css", "application/javascript", "text/javascript", "image/png"):
             if app.config.get("DEBUG"):
                 response.headers["Cache-Control"] = "no-cache"
             else:
                 response.headers["Cache-Control"] = "public, max-age=604800"
-        # Prevent browsers from caching private authenticated HTML pages after logout.
-        elif getattr(g, "user", None) is not None and response.mimetype == "text/html":
+        # Prevent browsers from caching private authenticated HTML pages after logout
+        # (exclude the static, zero-user-data /offline fallback so the SW can precache it).
+        elif (
+            getattr(g, "user", None) is not None
+            and response.mimetype == "text/html"
+            and request.path != "/offline"
+        ):
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
             response.headers["Pragma"] = "no-cache"
         return response
