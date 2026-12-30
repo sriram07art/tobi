@@ -65,7 +65,7 @@ def main() -> int:
     print(f"Tables ({len(tables)}): {', '.join(tables)}")
     print(f"Indexes ({len(indexes)}): {', '.join(indexes)}")
 
-    return 0 if fk_enabled and len(tables) == 6 else 1
+    return 0 if fk_enabled and len(tables) >= 7 else 1
 
 
 if __name__ == "__main__":

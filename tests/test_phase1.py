@@ -112,6 +112,43 @@ def test_landing_page_and_health_endpoint(app):
     }
 
 
+def test_health_endpoint_returns_503_when_degraded_or_db_error(app, monkeypatch):
+    client = app.test_client()
+
+    # Degraded when foreign keys are disabled.
+    monkeypatch.setattr("app.routes.main.verify_foreign_keys", lambda _db: False)
+    res_degraded = client.get("/health")
+    assert res_degraded.status_code == 503
+    assert res_degraded.get_json()["status"] == "degraded"
+    assert res_degraded.get_json()["foreign_keys"] is False
+
+    # Degraded 503 without leaking details on SQLite error.
+    def _boom():
+        raise sqlite3.OperationalError("secret /var/data/path failure")
+
+    monkeypatch.setattr("app.routes.main.get_db", _boom)
+    res_err = client.get("/health")
+    assert res_err.status_code == 503
+    assert res_err.get_json() == {"status": "degraded", "database": "sqlite"}
+    assert "/var/data" not in res_err.get_data(as_text=True)
+
+
+def test_init_db_script_exits_zero_with_seven_tables(tmp_path: Path):
+    import subprocess
+    import sys
+
+    db_file = tmp_path / "cli_init.db"
+    res = subprocess.run(
+        [sys.executable, "init_db.py", "--db", str(db_file)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stderr or res.stdout
+    assert "Foreign keys enabled: True" in res.stdout
+    assert "Tables (7):" in res.stdout
+
+
 def test_custom_404_page(app):
     client = app.test_client()
     res = client.get("/does-not-exist")
