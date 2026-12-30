@@ -10,14 +10,14 @@
  *   are stored in Cache Storage.
  */
 
-const CACHE_NAME = "studyflow-static-v1";
+const CACHE_NAME = "studyflow-static-v2";
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
   "/manifest.json",
-  "/static/css/style.css?v=6",
-  "/static/js/app.js?v=7",
+  "/static/css/style.css?v=7",
+  "/static/js/app.js?v=8",
   "/static/icons/icon-192.png",
   "/static/icons/icon-512.png",
   "/static/icons/icon-maskable-512.png",
@@ -67,6 +67,33 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function buildOfflineFallbackResponse() {
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    "Pragma": "no-cache",
+  });
+  const cached = await caches.match(OFFLINE_URL);
+  if (cached) {
+    const body = await cached.text();
+    for (const name of ["Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy"]) {
+      const value = cached.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    return new Response(body, {
+      status: 503,
+      statusText: "Service Unavailable",
+      headers,
+    });
+  }
+  headers.set("Content-Type", "text/plain; charset=utf-8");
+  return new Response("You are offline. Please reconnect and try again.", {
+    status: 503,
+    statusText: "Service Unavailable",
+    headers,
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -79,17 +106,11 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Never cache navigation HTML (authenticated pages, login/register, CSRF tokens).
-  // Use network-only and fall back to the precached static /offline page on failure.
+  // Bypass the HTTP cache on navigation so retries always hit the live server, and
+  // serve the precached /offline fallback with strict no-store headers on failure.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
-        const cached = await caches.match(OFFLINE_URL);
-        if (cached) return cached;
-        return new Response("You are offline. Please reconnect and try again.", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
-      })
+      fetch(request, { cache: "no-store" }).catch(() => buildOfflineFallbackResponse())
     );
     return;
   }

@@ -114,11 +114,11 @@
         For your privacy, account data is not stored offline.
       </p>
       <div class="sf-offline-actions">
-        <a href="{{ url_for('main.index') }}" class="sf-offline-btn">
+        <a href="{{ url_for('main.index') }}" class="sf-offline-btn" data-offline-retry>
           Try again
         </a>
       </div>
-      <p class="sf-offline-hint">Reconnect to Wi-Fi or mobile data, then tap Try again.</p>
+      <p class="sf-offline-hint" data-offline-hint>Reconnect to Wi-Fi or mobile data, then tap Try again.</p>
     </div>
   </div>
 </main>

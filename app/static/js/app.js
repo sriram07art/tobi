@@ -152,6 +152,41 @@ document.addEventListener("DOMContentLoaded", () => {
       applyTheme(current === "dark" ? "light" : "dark", true);
     });
   });
+
+  // Reliable retry handler for the PWA offline fallback page (progressive enhancement).
+  document.querySelectorAll("[data-offline-retry]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (button.getAttribute("aria-disabled") === "true") return;
+
+      const retryUrl = button.getAttribute("href") || "/";
+      const originalLabel = button.textContent.trim() || "Try again";
+      const hint = document.querySelector("[data-offline-hint]");
+
+      button.setAttribute("aria-disabled", "true");
+      button.textContent = "Checking…";
+
+      fetch("/health", {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+      })
+        .then(() => {
+          if (window.location.pathname === retryUrl && !window.location.search) {
+            window.location.reload();
+          } else {
+            window.location.replace(retryUrl);
+          }
+        })
+        .catch(() => {
+          button.removeAttribute("aria-disabled");
+          button.textContent = originalLabel;
+          if (hint) {
+            hint.textContent = "Still offline — check your connection and tap Try again.";
+          }
+        });
+    });
+  });
 });
 
 // Register the root-scoped Service Worker for Android/Chrome PWA installability.

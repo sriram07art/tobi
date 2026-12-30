@@ -1461,6 +1461,45 @@ input[type="radio"]:focus-visible + .sf-swatch {
   border-color: #64748B;
 }
 
+/* ==========================================================================
+   Subtle Creator Branding Footer
+   ========================================================================== */
+.sf-creator-credit {
+  font-size: 0.78rem;
+  font-style: italic;
+  letter-spacing: 0.015em;
+  color: var(--sf-text-muted);
+  line-height: 1.4;
+}
+
+.sf-creator-name {
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--sf-grad-brand-hover);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="dark"] .sf-creator-credit {
+  color: #94A3B8;
+}
+
+:root[data-theme="dark"] .sf-creator-name {
+  background: linear-gradient(135deg, #A78BFA 0%, #60A5FA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sf-app-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sf-border);
+  text-align: center;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

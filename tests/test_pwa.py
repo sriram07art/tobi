@@ -153,13 +153,41 @@ def test_base_template_includes_pwa_tags_and_registers_sw(client):
     assert 'rel="apple-touch-icon"' in html
     assert 'name="theme-color"' in html
     assert 'name="mobile-web-app-capable"' in html
-    assert "/static/js/app.js?v=7" in html
+    assert "/static/js/app.js?v=8" in html
 
     # Registration happens inside external app.js (strict CSP, zero inline script).
     assert not re.search(r"<script(?![^>]*src=)", html)
-    app_js = client.get("/static/js/app.js?v=7").get_data(as_text=True)
+    app_js = client.get("/static/js/app.js?v=8").get_data(as_text=True)
     assert "serviceWorker" in app_js
     assert 'register("/sw.js"' in app_js
+
+
+def test_offline_retry_prevents_stale_cache_and_recovers(client):
+    # Offline template preserves href="/" with progressive-enhancement hook & zero inline JS.
+    offline_html = client.get("/offline").get_data(as_text=True)
+    assert 'href="/"' in offline_html
+    assert "data-offline-retry" in offline_html
+    assert "data-offline-hint" in offline_html
+    assert not re.search(r"<script(?![^>]*src=)", offline_html)
+
+    # Service worker bumps cache version, bypasses HTTP cache on navigation, and
+    # returns a fresh 503 no-store Response when serving the offline fallback.
+    sw_js = client.get("/sw.js").get_data(as_text=True)
+    assert 'CACHE_NAME = "studyflow-static-v2"' in sw_js
+    assert "/static/js/app.js?v=8" in sw_js
+    assert 'fetch(request, { cache: "no-store" })' in sw_js
+    assert "buildOfflineFallbackResponse" in sw_js
+    assert 'status: 503' in sw_js
+    assert '"Cache-Control": "no-store, no-cache, must-revalidate"' in sw_js
+
+    # External app.js probes /health with cache: "no-store" before reloading/replacing "/".
+    app_js = client.get("/static/js/app.js?v=8").get_data(as_text=True)
+    assert "[data-offline-retry]" in app_js
+    assert 'fetch("/health"' in app_js
+    assert 'cache: "no-store"' in app_js
+    assert "window.location.reload()" in app_js
+    assert "window.location.replace(retryUrl)" in app_js
+    assert "Still offline" in app_js
 
 
 def test_private_routes_remain_uncached_and_csrf_protected(client):
